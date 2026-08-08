@@ -1,0 +1,8 @@
+[
+{
+  "directory": "/Users/colepuckett/Documents/Code/C++/http_server/build",
+  "command": "/usr/bin/c++   -std=gnu++23 -arch arm64 -o CMakeFiles/app.dir/server.cpp.o -c /Users/colepuckett/Documents/Code/C++/http_server/server.cpp",
+  "file": "/Users/colepuckett/Documents/Code/C++/http_server/server.cpp",
+  "output": "CMakeFiles/app.dir/server.cpp.o"
+}
+]
