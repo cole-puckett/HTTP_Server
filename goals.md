@@ -6,7 +6,7 @@ Portfolio-defining systems project. Primary artifact for internship applications
 Every line of code in this repo must be something I can explain and defend in an interview. This project exists to build genuine understanding of sockets, concurrency, and C++ systems programming, not to produce a working server as fast as possible.
 
 ## What This Project Is
-A multi-threaded HTTP server written in C++ using raw POSIX sockets and a custom thread pool. No external networking or HTTP libraries (no Boost.Asio, no cpp-httplib, etc). The whole point is building the primitives myself.
+A multi-threaded HTTP server written in C++ using raw POSIX sockets and a custom thread pool. No external networking or HTTP libraries (no Boost.Asio, no cpp-httplib, etc). The whole point is building the primitives myself. It will be wrapped with a job queue - the wrk requests will send a number, and the http handling threads will push a job with an id onto the job queue. then, the task worker threads will complete the job and push the status and result into a hashmap of Job objects. currently, the "job" is going to be calculating fibonacci numbers. I will use a python script to submit job post requests and then repeatedly check on its status ("pending" or "done") with get requests to measure the speed at which random jobs are completed
 
 ## Non-Negotiable Constraints
 - No external networking/HTTP frameworks or libraries.
@@ -19,11 +19,9 @@ A multi-threaded HTTP server written in C++ using raw POSIX sockets and a custom
 - **Language/tooling:** C++, CMake + Ninja build, targeting Apple Clang/clangd locally.
 
 ## Open Decisions (do not assume an answer)
-- Thread pool sizing strategy (fixed size vs. based on hardware concurrency, etc).
-- Whether the pool uses a strict one-thread-per-connection model or a worker-pool-pulls-from-queue model. Leaning toward the latter but not finalized.
 
 ## Build Philosophy
 Reading (A Tour of C++) builds the mental model. This project is scoped to require concepts I couldn't have implemented correctly before that reading, roughly: RAII socket wrapper, single-threaded walking skeleton, HTTP parsing, thread pool, hardening/benchmarking, deployment. The project should stress-test the reading, not restate it.
 
 ## Definition of Done (v1)
-A deployed, working multi-threaded HTTP server at a live URL that I can walk through design-decision by design-decision in an interview, including tradeoffs I considered and rejected. I also want it to be benchmarked by wrk so i can have numbers showcasing the low-latency system i was able to build
+A deployed, working multi-threaded HTTP server at a live URL that I can walk through design-decision by design-decision in an interview, including tradeoffs I considered and rejected. I also want it to be benchmarked by wrk so i can have numbers showcasing the low-latency system i was able to build.

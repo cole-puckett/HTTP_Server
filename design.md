@@ -1,4 +1,3 @@
-
 ## Getting addresses
 Have to call get addrinfo once to get the list of possible ipv4 and ipv6 addresses. loop through and connect to the first one that works (either ipv4 or ipv6 whichever is faster).
 
@@ -14,5 +13,7 @@ Each thread should continually push a class Job onto the jobs queue until the re
 ## Error Handling
 Error handling and failed system calls will need to be built into the thread classes (whatever i end up making them), errno for all system calls and gai_sterror for getaddrinfo
 
+
+
 ## Decisions Log
-- 2026-08-08: Confirmed blocking thread pool (not epoll) for v1, per fall timeline. epoll is a v2 stretch goal only, post-applications.
+- 2026-08-08: Confirmed blocking thread pool (not epoll) for v1, per fall timeline. epoll is a v2 stretch goal only, post-applications. Will open up to half of the hardware concurrency threads for handling wrk connections (with one thread accepting connections) and will open the other half of the threads to handle the tasks
