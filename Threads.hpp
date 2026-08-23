@@ -23,7 +23,7 @@ public:
 class masterThread {
 private:
     struct addrinfo hints{};
-    struct addrinfo *results;
+    struct addrinfo *results {nullptr};
     int sock_fd_;
 public:
     masterThread();
@@ -36,8 +36,8 @@ public:
     int accept_fd();
     bool setup_socket(struct addrinfo *ptr);
     bool set_socket_options(struct addrinfo *ptr);
-    bool setup_bind(int sock_fd, struct addrinfo *ptr);
-    bool setup_listen(int queue_size = 100);
+    bool setup_bind(struct addrinfo *ptr);
+    bool setup_listen(int queue_size = 1024);
     int get_sockfd() {return sock_fd_; }
 };
 

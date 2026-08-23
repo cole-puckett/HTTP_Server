@@ -29,17 +29,18 @@ int main() {
 
     // handles socket(), setsockopt(), bind(), listen()
     master_thread.setup();
-    println("Successfully setup socket");
+    short port {8080};
+    println("Successfully setup socket, listening on port {}\n", port);
 
 
     const short thread_count = std::thread::hardware_concurrency();
     println("Hardware concurrency: {}", thread_count);
     const short task_threadcount = thread_count / 2;
-    println("{} task worker threads", task_threadcount);
+    println("task worker threads: {}", task_threadcount);
     const short master_threadcount = 1;
-    println("1 master thread");
+    println("master thread: {}", master_threadcount);
     const short http_threadcount = thread_count - task_threadcount - master_threadcount;
-    println("{} http handling threads", http_threadcount);
+    println("http handling threads: {}", http_threadcount);
 
     // threadpools
 
