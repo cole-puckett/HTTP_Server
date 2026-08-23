@@ -37,7 +37,6 @@ events:
       - "/Users/colepuckett/.dotnet/tools/"
       - "/opt/homebrew/Caskroom/miniconda/base/condabin/"
       - "/Users/colepuckett/.lmstudio/bin/"
-      - "/Users/colepuckett/.cursor/extensions/ms-python.debugpy-2026.6.0-darwin-arm64/bundled/scripts/noConfigScripts/"
     searched_directories:
       - "/opt/homebrew/bin/uname"
       - "/usr/local/share/dotnet/x64/uname"
@@ -71,7 +70,6 @@ events:
         - "/usr/local/share/dotnet/x64"
         - "/opt/homebrew/opt/llvm/bin"
         - "/Users/colepuckett/.lmstudio/bin"
-        - "/Users/colepuckett/.cursor/extensions/ms-python.debugpy-2026.6.0-darwin-arm64/bundled/scripts/noConfigScripts"
         - "/Users/colepuckett/.lmstudio/bin"
   -
     kind: "message-v1"
@@ -118,7 +116,6 @@ events:
       - "/Users/colepuckett/.dotnet/tools/"
       - "/opt/homebrew/Caskroom/miniconda/base/condabin/"
       - "/Users/colepuckett/.lmstudio/bin/"
-      - "/Users/colepuckett/.cursor/extensions/ms-python.debugpy-2026.6.0-darwin-arm64/bundled/scripts/noConfigScripts/"
     searched_directories:
       - "/opt/homebrew/bin/gmake"
       - "/usr/local/share/dotnet/x64/gmake"
@@ -137,7 +134,6 @@ events:
       - "/Users/colepuckett/.dotnet/tools/gmake"
       - "/opt/homebrew/Caskroom/miniconda/base/condabin/gmake"
       - "/Users/colepuckett/.lmstudio/bin/gmake"
-      - "/Users/colepuckett/.cursor/extensions/ms-python.debugpy-2026.6.0-darwin-arm64/bundled/scripts/noConfigScripts/gmake"
       - "/opt/homebrew/bin/make"
       - "/usr/local/share/dotnet/x64/make"
       - "/opt/homebrew/opt/llvm/bin/make"
@@ -170,7 +166,6 @@ events:
         - "/usr/local/share/dotnet/x64"
         - "/opt/homebrew/opt/llvm/bin"
         - "/Users/colepuckett/.lmstudio/bin"
-        - "/Users/colepuckett/.cursor/extensions/ms-python.debugpy-2026.6.0-darwin-arm64/bundled/scripts/noConfigScripts"
         - "/Users/colepuckett/.lmstudio/bin"
   -
     kind: "find-v1"
@@ -215,7 +210,6 @@ events:
       - "/Users/colepuckett/.dotnet/tools/"
       - "/opt/homebrew/Caskroom/miniconda/base/condabin/"
       - "/Users/colepuckett/.lmstudio/bin/"
-      - "/Users/colepuckett/.cursor/extensions/ms-python.debugpy-2026.6.0-darwin-arm64/bundled/scripts/noConfigScripts/"
     searched_directories:
       - "/opt/homebrew/bin/c++"
       - "/usr/local/share/dotnet/x64/c++"
@@ -249,7 +243,6 @@ events:
         - "/usr/local/share/dotnet/x64"
         - "/opt/homebrew/opt/llvm/bin"
         - "/Users/colepuckett/.lmstudio/bin"
-        - "/Users/colepuckett/.cursor/extensions/ms-python.debugpy-2026.6.0-darwin-arm64/bundled/scripts/noConfigScripts"
         - "/Users/colepuckett/.lmstudio/bin"
   -
     kind: "find-v1"
@@ -301,7 +294,6 @@ events:
         - "/usr/local/share/dotnet/x64"
         - "/opt/homebrew/opt/llvm/bin"
         - "/Users/colepuckett/.lmstudio/bin"
-        - "/Users/colepuckett/.cursor/extensions/ms-python.debugpy-2026.6.0-darwin-arm64/bundled/scripts/noConfigScripts"
         - "/Users/colepuckett/.lmstudio/bin"
   -
     kind: "message-v1"
@@ -323,7 +315,7 @@ events:
       Compilation of the CXX compiler identification source "CMakeCXXCompilerId.cpp" produced "a.out"
       
       The CXX compiler identification is AppleClang, found in:
-        /Users/colepuckett/Documents/Code/C++/http_server/build/CMakeFiles/4.3.3/CompilerIdCXX/a.out
+        /Users/colepuckett/Documents/Code/GitHub/HTTP_Server/build/CMakeFiles/4.3.3/CompilerIdCXX/a.out
       
   -
     kind: "message-v1"
@@ -403,7 +395,6 @@ events:
       - "/Users/colepuckett/.dotnet/tools/"
       - "/opt/homebrew/Caskroom/miniconda/base/condabin/"
       - "/Users/colepuckett/.lmstudio/bin/"
-      - "/Users/colepuckett/.cursor/extensions/ms-python.debugpy-2026.6.0-darwin-arm64/bundled/scripts/noConfigScripts/"
     found: "/usr/bin/ar"
     search_context:
       ENV{PATH}:
@@ -430,7 +421,6 @@ events:
         - "/usr/local/share/dotnet/x64"
         - "/opt/homebrew/opt/llvm/bin"
         - "/Users/colepuckett/.lmstudio/bin"
-        - "/Users/colepuckett/.cursor/extensions/ms-python.debugpy-2026.6.0-darwin-arm64/bundled/scripts/noConfigScripts"
         - "/Users/colepuckett/.lmstudio/bin"
   -
     kind: "find-v1"
@@ -469,7 +459,6 @@ events:
       - "/Users/colepuckett/.dotnet/tools/"
       - "/opt/homebrew/Caskroom/miniconda/base/condabin/"
       - "/Users/colepuckett/.lmstudio/bin/"
-      - "/Users/colepuckett/.cursor/extensions/ms-python.debugpy-2026.6.0-darwin-arm64/bundled/scripts/noConfigScripts/"
     found: "/usr/bin/ranlib"
     search_context:
       ENV{PATH}:
@@ -496,7 +485,6 @@ events:
         - "/usr/local/share/dotnet/x64"
         - "/opt/homebrew/opt/llvm/bin"
         - "/Users/colepuckett/.lmstudio/bin"
-        - "/Users/colepuckett/.cursor/extensions/ms-python.debugpy-2026.6.0-darwin-arm64/bundled/scripts/noConfigScripts"
         - "/Users/colepuckett/.lmstudio/bin"
   -
     kind: "find-v1"
@@ -535,7 +523,6 @@ events:
       - "/Users/colepuckett/.dotnet/tools/"
       - "/opt/homebrew/Caskroom/miniconda/base/condabin/"
       - "/Users/colepuckett/.lmstudio/bin/"
-      - "/Users/colepuckett/.cursor/extensions/ms-python.debugpy-2026.6.0-darwin-arm64/bundled/scripts/noConfigScripts/"
     found: "/usr/bin/strip"
     search_context:
       ENV{PATH}:
@@ -562,7 +549,6 @@ events:
         - "/usr/local/share/dotnet/x64"
         - "/opt/homebrew/opt/llvm/bin"
         - "/Users/colepuckett/.lmstudio/bin"
-        - "/Users/colepuckett/.cursor/extensions/ms-python.debugpy-2026.6.0-darwin-arm64/bundled/scripts/noConfigScripts"
         - "/Users/colepuckett/.lmstudio/bin"
   -
     kind: "find-v1"
@@ -601,7 +587,6 @@ events:
       - "/Users/colepuckett/.dotnet/tools/"
       - "/opt/homebrew/Caskroom/miniconda/base/condabin/"
       - "/Users/colepuckett/.lmstudio/bin/"
-      - "/Users/colepuckett/.cursor/extensions/ms-python.debugpy-2026.6.0-darwin-arm64/bundled/scripts/noConfigScripts/"
     found: "/usr/bin/ld"
     search_context:
       ENV{PATH}:
@@ -628,7 +613,6 @@ events:
         - "/usr/local/share/dotnet/x64"
         - "/opt/homebrew/opt/llvm/bin"
         - "/Users/colepuckett/.lmstudio/bin"
-        - "/Users/colepuckett/.cursor/extensions/ms-python.debugpy-2026.6.0-darwin-arm64/bundled/scripts/noConfigScripts"
         - "/Users/colepuckett/.lmstudio/bin"
   -
     kind: "find-v1"
@@ -667,7 +651,6 @@ events:
       - "/Users/colepuckett/.dotnet/tools/"
       - "/opt/homebrew/Caskroom/miniconda/base/condabin/"
       - "/Users/colepuckett/.lmstudio/bin/"
-      - "/Users/colepuckett/.cursor/extensions/ms-python.debugpy-2026.6.0-darwin-arm64/bundled/scripts/noConfigScripts/"
     found: "/usr/bin/nm"
     search_context:
       ENV{PATH}:
@@ -694,7 +677,6 @@ events:
         - "/usr/local/share/dotnet/x64"
         - "/opt/homebrew/opt/llvm/bin"
         - "/Users/colepuckett/.lmstudio/bin"
-        - "/Users/colepuckett/.cursor/extensions/ms-python.debugpy-2026.6.0-darwin-arm64/bundled/scripts/noConfigScripts"
         - "/Users/colepuckett/.lmstudio/bin"
   -
     kind: "find-v1"
@@ -733,7 +715,6 @@ events:
       - "/Users/colepuckett/.dotnet/tools/"
       - "/opt/homebrew/Caskroom/miniconda/base/condabin/"
       - "/Users/colepuckett/.lmstudio/bin/"
-      - "/Users/colepuckett/.cursor/extensions/ms-python.debugpy-2026.6.0-darwin-arm64/bundled/scripts/noConfigScripts/"
     found: "/usr/bin/objdump"
     search_context:
       ENV{PATH}:
@@ -760,7 +741,6 @@ events:
         - "/usr/local/share/dotnet/x64"
         - "/opt/homebrew/opt/llvm/bin"
         - "/Users/colepuckett/.lmstudio/bin"
-        - "/Users/colepuckett/.cursor/extensions/ms-python.debugpy-2026.6.0-darwin-arm64/bundled/scripts/noConfigScripts"
         - "/Users/colepuckett/.lmstudio/bin"
   -
     kind: "find-v1"
@@ -799,7 +779,6 @@ events:
       - "/Users/colepuckett/.dotnet/tools/"
       - "/opt/homebrew/Caskroom/miniconda/base/condabin/"
       - "/Users/colepuckett/.lmstudio/bin/"
-      - "/Users/colepuckett/.cursor/extensions/ms-python.debugpy-2026.6.0-darwin-arm64/bundled/scripts/noConfigScripts/"
     searched_directories:
       - "/usr/bin/objcopy"
       - "/opt/homebrew/bin/objcopy"
@@ -818,7 +797,6 @@ events:
       - "/Users/colepuckett/.dotnet/tools/objcopy"
       - "/opt/homebrew/Caskroom/miniconda/base/condabin/objcopy"
       - "/Users/colepuckett/.lmstudio/bin/objcopy"
-      - "/Users/colepuckett/.cursor/extensions/ms-python.debugpy-2026.6.0-darwin-arm64/bundled/scripts/noConfigScripts/objcopy"
     found: false
     search_context:
       ENV{PATH}:
@@ -845,7 +823,6 @@ events:
         - "/usr/local/share/dotnet/x64"
         - "/opt/homebrew/opt/llvm/bin"
         - "/Users/colepuckett/.lmstudio/bin"
-        - "/Users/colepuckett/.cursor/extensions/ms-python.debugpy-2026.6.0-darwin-arm64/bundled/scripts/noConfigScripts"
         - "/Users/colepuckett/.lmstudio/bin"
   -
     kind: "find-v1"
@@ -884,7 +861,6 @@ events:
       - "/Users/colepuckett/.dotnet/tools/"
       - "/opt/homebrew/Caskroom/miniconda/base/condabin/"
       - "/Users/colepuckett/.lmstudio/bin/"
-      - "/Users/colepuckett/.cursor/extensions/ms-python.debugpy-2026.6.0-darwin-arm64/bundled/scripts/noConfigScripts/"
     searched_directories:
       - "/usr/bin/readelf"
       - "/opt/homebrew/bin/readelf"
@@ -903,7 +879,6 @@ events:
       - "/Users/colepuckett/.dotnet/tools/readelf"
       - "/opt/homebrew/Caskroom/miniconda/base/condabin/readelf"
       - "/Users/colepuckett/.lmstudio/bin/readelf"
-      - "/Users/colepuckett/.cursor/extensions/ms-python.debugpy-2026.6.0-darwin-arm64/bundled/scripts/noConfigScripts/readelf"
     found: false
     search_context:
       ENV{PATH}:
@@ -930,7 +905,6 @@ events:
         - "/usr/local/share/dotnet/x64"
         - "/opt/homebrew/opt/llvm/bin"
         - "/Users/colepuckett/.lmstudio/bin"
-        - "/Users/colepuckett/.cursor/extensions/ms-python.debugpy-2026.6.0-darwin-arm64/bundled/scripts/noConfigScripts"
         - "/Users/colepuckett/.lmstudio/bin"
   -
     kind: "find-v1"
@@ -969,7 +943,6 @@ events:
       - "/Users/colepuckett/.dotnet/tools/"
       - "/opt/homebrew/Caskroom/miniconda/base/condabin/"
       - "/Users/colepuckett/.lmstudio/bin/"
-      - "/Users/colepuckett/.cursor/extensions/ms-python.debugpy-2026.6.0-darwin-arm64/bundled/scripts/noConfigScripts/"
     searched_directories:
       - "/usr/bin/dlltool"
       - "/opt/homebrew/bin/dlltool"
@@ -988,7 +961,6 @@ events:
       - "/Users/colepuckett/.dotnet/tools/dlltool"
       - "/opt/homebrew/Caskroom/miniconda/base/condabin/dlltool"
       - "/Users/colepuckett/.lmstudio/bin/dlltool"
-      - "/Users/colepuckett/.cursor/extensions/ms-python.debugpy-2026.6.0-darwin-arm64/bundled/scripts/noConfigScripts/dlltool"
     found: false
     search_context:
       ENV{PATH}:
@@ -1015,7 +987,6 @@ events:
         - "/usr/local/share/dotnet/x64"
         - "/opt/homebrew/opt/llvm/bin"
         - "/Users/colepuckett/.lmstudio/bin"
-        - "/Users/colepuckett/.cursor/extensions/ms-python.debugpy-2026.6.0-darwin-arm64/bundled/scripts/noConfigScripts"
         - "/Users/colepuckett/.lmstudio/bin"
   -
     kind: "find-v1"
@@ -1054,7 +1025,6 @@ events:
       - "/Users/colepuckett/.dotnet/tools/"
       - "/opt/homebrew/Caskroom/miniconda/base/condabin/"
       - "/Users/colepuckett/.lmstudio/bin/"
-      - "/Users/colepuckett/.cursor/extensions/ms-python.debugpy-2026.6.0-darwin-arm64/bundled/scripts/noConfigScripts/"
     searched_directories:
       - "/usr/bin/addr2line"
       - "/opt/homebrew/bin/addr2line"
@@ -1073,7 +1043,6 @@ events:
       - "/Users/colepuckett/.dotnet/tools/addr2line"
       - "/opt/homebrew/Caskroom/miniconda/base/condabin/addr2line"
       - "/Users/colepuckett/.lmstudio/bin/addr2line"
-      - "/Users/colepuckett/.cursor/extensions/ms-python.debugpy-2026.6.0-darwin-arm64/bundled/scripts/noConfigScripts/addr2line"
     found: false
     search_context:
       ENV{PATH}:
@@ -1100,7 +1069,6 @@ events:
         - "/usr/local/share/dotnet/x64"
         - "/opt/homebrew/opt/llvm/bin"
         - "/Users/colepuckett/.lmstudio/bin"
-        - "/Users/colepuckett/.cursor/extensions/ms-python.debugpy-2026.6.0-darwin-arm64/bundled/scripts/noConfigScripts"
         - "/Users/colepuckett/.lmstudio/bin"
   -
     kind: "find-v1"
@@ -1139,7 +1107,6 @@ events:
       - "/Users/colepuckett/.dotnet/tools/"
       - "/opt/homebrew/Caskroom/miniconda/base/condabin/"
       - "/Users/colepuckett/.lmstudio/bin/"
-      - "/Users/colepuckett/.cursor/extensions/ms-python.debugpy-2026.6.0-darwin-arm64/bundled/scripts/noConfigScripts/"
     searched_directories:
       - "/usr/bin/tapi"
       - "/opt/homebrew/bin/tapi"
@@ -1158,7 +1125,6 @@ events:
       - "/Users/colepuckett/.dotnet/tools/tapi"
       - "/opt/homebrew/Caskroom/miniconda/base/condabin/tapi"
       - "/Users/colepuckett/.lmstudio/bin/tapi"
-      - "/Users/colepuckett/.cursor/extensions/ms-python.debugpy-2026.6.0-darwin-arm64/bundled/scripts/noConfigScripts/tapi"
     found: false
     search_context:
       ENV{PATH}:
@@ -1185,7 +1151,6 @@ events:
         - "/usr/local/share/dotnet/x64"
         - "/opt/homebrew/opt/llvm/bin"
         - "/Users/colepuckett/.lmstudio/bin"
-        - "/Users/colepuckett/.cursor/extensions/ms-python.debugpy-2026.6.0-darwin-arm64/bundled/scripts/noConfigScripts"
         - "/Users/colepuckett/.lmstudio/bin"
   -
     kind: "find-v1"
@@ -1224,7 +1189,6 @@ events:
       - "/Users/colepuckett/.dotnet/tools/"
       - "/opt/homebrew/Caskroom/miniconda/base/condabin/"
       - "/Users/colepuckett/.lmstudio/bin/"
-      - "/Users/colepuckett/.cursor/extensions/ms-python.debugpy-2026.6.0-darwin-arm64/bundled/scripts/noConfigScripts/"
     searched_directories:
       - "/opt/homebrew/bin/install_name_tool"
       - "/usr/local/share/dotnet/x64/install_name_tool"
@@ -1258,7 +1222,6 @@ events:
         - "/usr/local/share/dotnet/x64"
         - "/opt/homebrew/opt/llvm/bin"
         - "/Users/colepuckett/.lmstudio/bin"
-        - "/Users/colepuckett/.cursor/extensions/ms-python.debugpy-2026.6.0-darwin-arm64/bundled/scripts/noConfigScripts"
         - "/Users/colepuckett/.lmstudio/bin"
       CMAKE_INSTALL_PREFIX: "/usr/local"
   -
@@ -1270,8 +1233,8 @@ events:
     checks:
       - "Detecting CXX compiler ABI info"
     directories:
-      source: "/Users/colepuckett/Documents/Code/C++/http_server/build/CMakeFiles/CMakeScratch/TryCompile-dkB53z"
-      binary: "/Users/colepuckett/Documents/Code/C++/http_server/build/CMakeFiles/CMakeScratch/TryCompile-dkB53z"
+      source: "/Users/colepuckett/Documents/Code/GitHub/HTTP_Server/build/CMakeFiles/CMakeScratch/TryCompile-WzIXqe"
+      binary: "/Users/colepuckett/Documents/Code/GitHub/HTTP_Server/build/CMakeFiles/CMakeScratch/TryCompile-WzIXqe"
     cmakeVariables:
       CMAKE_CXX_FLAGS: ""
       CMAKE_CXX_FLAGS_DEBUG: "-g"
@@ -1285,19 +1248,19 @@ events:
       variable: "CMAKE_CXX_ABI_COMPILED"
       cached: true
       stdout: |
-        Change Dir: '/Users/colepuckett/Documents/Code/C++/http_server/build/CMakeFiles/CMakeScratch/TryCompile-dkB53z'
+        Change Dir: '/Users/colepuckett/Documents/Code/GitHub/HTTP_Server/build/CMakeFiles/CMakeScratch/TryCompile-WzIXqe'
         
-        Run Build Command(s): /opt/homebrew/bin/cmake -E env VERBOSE=1 /usr/bin/make -f Makefile cmTC_dcdf9/fast
-        /Library/Developer/CommandLineTools/usr/bin/make  -f CMakeFiles/cmTC_dcdf9.dir/build.make CMakeFiles/cmTC_dcdf9.dir/build
-        Building CXX object CMakeFiles/cmTC_dcdf9.dir/CMakeCXXCompilerABI.cpp.o
-        /usr/bin/c++   -arch arm64   -v -Wl,-v -MD -MT CMakeFiles/cmTC_dcdf9.dir/CMakeCXXCompilerABI.cpp.o -MF CMakeFiles/cmTC_dcdf9.dir/CMakeCXXCompilerABI.cpp.o.d -o CMakeFiles/cmTC_dcdf9.dir/CMakeCXXCompilerABI.cpp.o -c /opt/homebrew/share/cmake/Modules/CMakeCXXCompilerABI.cpp
+        Run Build Command(s): /opt/homebrew/bin/cmake -E env VERBOSE=1 /usr/bin/make -f Makefile cmTC_772be/fast
+        /Library/Developer/CommandLineTools/usr/bin/make  -f CMakeFiles/cmTC_772be.dir/build.make CMakeFiles/cmTC_772be.dir/build
+        Building CXX object CMakeFiles/cmTC_772be.dir/CMakeCXXCompilerABI.cpp.o
+        /usr/bin/c++   -arch arm64   -v -Wl,-v -MD -MT CMakeFiles/cmTC_772be.dir/CMakeCXXCompilerABI.cpp.o -MF CMakeFiles/cmTC_772be.dir/CMakeCXXCompilerABI.cpp.o.d -o CMakeFiles/cmTC_772be.dir/CMakeCXXCompilerABI.cpp.o -c /opt/homebrew/share/cmake/Modules/CMakeCXXCompilerABI.cpp
         Apple clang version 21.0.0 (clang-2100.1.1.101)
         Target: arm64-apple-darwin25.5.0
         Thread model: posix
         InstalledDir: /Library/Developer/CommandLineTools/usr/bin
         clang++: warning: -Wl,-v: 'linker' input unused [-Wunused-command-line-argument]
         ignoring nonexistent directory "/Library/Developer/CommandLineTools/usr/bin/../include/c++/v1"
-         "/Library/Developer/CommandLineTools/usr/bin/clang" -cc1 -triple arm64-apple-macosx26.0.0 -Wundef-prefix=TARGET_OS_ -Wdeprecated-objc-isa-usage -Werror=deprecated-objc-isa-usage -Werror=implicit-function-declaration -emit-obj -disable-free -clear-ast-before-backend -disable-llvm-verifier -discard-value-names -main-file-name CMakeCXXCompilerABI.cpp -mrelocation-model pic -pic-level 2 -mframe-pointer=non-leaf -fno-strict-return -ffp-contract=on -fno-rounding-math -funwind-tables=1 -fobjc-msgsend-selector-stubs -fno-sized-deallocation -target-sdk-version=26.5 -fvisibility-inlines-hidden-static-local-var -fno-modulemap-allow-subdirectory-search -fdefine-target-os-macros -fno-assume-unique-vtables -fno-modulemap-allow-subdirectory-search -enable-tlsdesc -target-cpu apple-m1 -target-feature +v8.5a -target-feature +aes -target-feature +altnzcv -target-feature +ccdp -target-feature +ccpp -target-feature +complxnum -target-feature +crc -target-feature +dotprod -target-feature +flagm -target-feature +fp-armv8 -target-feature +fp16fml -target-feature +fptoint -target-feature +fullfp16 -target-feature +jsconv -target-feature +lse -target-feature +neon -target-feature +pauth -target-feature +perfmon -target-feature +predres -target-feature +ras -target-feature +rcpc -target-feature +rdm -target-feature +sb -target-feature +sha2 -target-feature +sha3 -target-feature +specrestrict -target-feature +ssbs -target-abi darwinpcs -debugger-tuning=lldb -fdebug-compilation-dir=/Users/colepuckett/Documents/Code/C++/http_server/build/CMakeFiles/CMakeScratch/TryCompile-dkB53z -target-linker-version 1267 -v -fcoverage-compilation-dir=/Users/colepuckett/Documents/Code/C++/http_server/build/CMakeFiles/CMakeScratch/TryCompile-dkB53z -resource-dir /Library/Developer/CommandLineTools/usr/lib/clang/21 -dependency-file CMakeFiles/cmTC_dcdf9.dir/CMakeCXXCompilerABI.cpp.o.d -skip-unused-modulemap-deps -MT CMakeFiles/cmTC_dcdf9.dir/CMakeCXXCompilerABI.cpp.o -sys-header-deps -isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk -I/usr/local/include -internal-isystem /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1 -internal-isystem /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/local/include -internal-isystem /Library/Developer/CommandLineTools/usr/lib/clang/21/include -internal-externc-isystem /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include -internal-externc-isystem /Library/Developer/CommandLineTools/usr/include -internal-iframework /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks -internal-iframework /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/SubFrameworks -internal-iframework /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/Library/Frameworks -Wno-elaborated-enum-base -fdeprecated-macro -ferror-limit 19 -stack-protector 1 -fstack-check -mdarwin-stkchk-strong-link -fblocks -fencode-extended-block-signature -fregister-global-dtors-with-atexit -fgnuc-version=4.2.1 -fskip-odr-check-in-gmf -fcxx-exceptions -fexceptions -fmax-type-align=16 -fcommon -clang-vendor-feature=+disableNonDependentMemberExprInCurrentInstantiation -fno-odr-hash-protocols -clang-vendor-feature=+enableAggressiveVLAFolding -clang-vendor-feature=+revert09abecef7bbf -clang-vendor-feature=+thisNoAlignAttr -clang-vendor-feature=+thisNoNullAttr -clang-vendor-feature=+disableAtImportPrivateFrameworkInImplementationError -Wno-error=allocator-wrappers -fdwarf2-cfi-asm -o CMakeFiles/cmTC_dcdf9.dir/CMakeCXXCompilerABI.cpp.o -x c++ /opt/homebrew/share/cmake/Modules/CMakeCXXCompilerABI.cpp
+         "/Library/Developer/CommandLineTools/usr/bin/clang" -cc1 -triple arm64-apple-macosx26.0.0 -Wundef-prefix=TARGET_OS_ -Wdeprecated-objc-isa-usage -Werror=deprecated-objc-isa-usage -Werror=implicit-function-declaration -emit-obj -disable-free -clear-ast-before-backend -disable-llvm-verifier -discard-value-names -main-file-name CMakeCXXCompilerABI.cpp -mrelocation-model pic -pic-level 2 -mframe-pointer=non-leaf -fno-strict-return -ffp-contract=on -fno-rounding-math -funwind-tables=1 -fobjc-msgsend-selector-stubs -fno-sized-deallocation -target-sdk-version=26.5 -fvisibility-inlines-hidden-static-local-var -fno-modulemap-allow-subdirectory-search -fdefine-target-os-macros -fno-assume-unique-vtables -fno-modulemap-allow-subdirectory-search -enable-tlsdesc -target-cpu apple-m1 -target-feature +v8.5a -target-feature +aes -target-feature +altnzcv -target-feature +ccdp -target-feature +ccpp -target-feature +complxnum -target-feature +crc -target-feature +dotprod -target-feature +flagm -target-feature +fp-armv8 -target-feature +fp16fml -target-feature +fptoint -target-feature +fullfp16 -target-feature +jsconv -target-feature +lse -target-feature +neon -target-feature +pauth -target-feature +perfmon -target-feature +predres -target-feature +ras -target-feature +rcpc -target-feature +rdm -target-feature +sb -target-feature +sha2 -target-feature +sha3 -target-feature +specrestrict -target-feature +ssbs -target-abi darwinpcs -debugger-tuning=lldb -fdebug-compilation-dir=/Users/colepuckett/Documents/Code/GitHub/HTTP_Server/build/CMakeFiles/CMakeScratch/TryCompile-WzIXqe -target-linker-version 1267 -v -fcoverage-compilation-dir=/Users/colepuckett/Documents/Code/GitHub/HTTP_Server/build/CMakeFiles/CMakeScratch/TryCompile-WzIXqe -resource-dir /Library/Developer/CommandLineTools/usr/lib/clang/21 -dependency-file CMakeFiles/cmTC_772be.dir/CMakeCXXCompilerABI.cpp.o.d -skip-unused-modulemap-deps -MT CMakeFiles/cmTC_772be.dir/CMakeCXXCompilerABI.cpp.o -sys-header-deps -isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk -I/usr/local/include -internal-isystem /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1 -internal-isystem /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/local/include -internal-isystem /Library/Developer/CommandLineTools/usr/lib/clang/21/include -internal-externc-isystem /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include -internal-externc-isystem /Library/Developer/CommandLineTools/usr/include -internal-iframework /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks -internal-iframework /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/SubFrameworks -internal-iframework /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/Library/Frameworks -Wno-elaborated-enum-base -fdeprecated-macro -ferror-limit 19 -stack-protector 1 -fstack-check -mdarwin-stkchk-strong-link -fblocks -fencode-extended-block-signature -fregister-global-dtors-with-atexit -fgnuc-version=4.2.1 -fskip-odr-check-in-gmf -fcxx-exceptions -fexceptions -fmax-type-align=16 -fcommon -clang-vendor-feature=+disableNonDependentMemberExprInCurrentInstantiation -fno-odr-hash-protocols -clang-vendor-feature=+enableAggressiveVLAFolding -clang-vendor-feature=+revert09abecef7bbf -clang-vendor-feature=+thisNoAlignAttr -clang-vendor-feature=+thisNoNullAttr -clang-vendor-feature=+disableAtImportPrivateFrameworkInImplementationError -Wno-error=allocator-wrappers -fdwarf2-cfi-asm -o CMakeFiles/cmTC_772be.dir/CMakeCXXCompilerABI.cpp.o -x c++ /opt/homebrew/share/cmake/Modules/CMakeCXXCompilerABI.cpp
         clang -cc1 version 21.0.0 (clang-2100.1.1.101) default target arm64-apple-darwin25.5.0
         ignoring nonexistent directory "/usr/local/include"
         ignoring nonexistent directory "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/local/include"
@@ -1311,13 +1274,13 @@ events:
          /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks (framework directory)
          /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/SubFrameworks (framework directory)
         End of search list.
-        Linking CXX executable cmTC_dcdf9
-        /opt/homebrew/bin/cmake -E cmake_link_script CMakeFiles/cmTC_dcdf9.dir/link.txt --verbose=1
+        Linking CXX executable cmTC_772be
+        /opt/homebrew/bin/cmake -E cmake_link_script CMakeFiles/cmTC_772be.dir/link.txt --verbose=1
         Apple clang version 21.0.0 (clang-2100.1.1.101)
         Target: arm64-apple-darwin25.5.0
         Thread model: posix
         InstalledDir: /Library/Developer/CommandLineTools/usr/bin
-         "/Library/Developer/CommandLineTools/usr/bin/ld" -demangle -lto_library /Library/Developer/CommandLineTools/usr/lib/libLTO.dylib -dynamic -arch arm64 -platform_version macos 26.0.0 26.5 -syslibroot /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk -mllvm -enable-linkonceodr-outlining -o cmTC_dcdf9 -L/usr/local/lib -v CMakeFiles/cmTC_dcdf9.dir/CMakeCXXCompilerABI.cpp.o -lc++ -lSystem /Library/Developer/CommandLineTools/usr/lib/clang/21/lib/darwin/libclang_rt.osx.a
+         "/Library/Developer/CommandLineTools/usr/bin/ld" -demangle -lto_library /Library/Developer/CommandLineTools/usr/lib/libLTO.dylib -dynamic -arch arm64 -platform_version macos 26.0.0 26.5 -syslibroot /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk -mllvm -enable-linkonceodr-outlining -o cmTC_772be -L/usr/local/lib -v CMakeFiles/cmTC_772be.dir/CMakeCXXCompilerABI.cpp.o -lc++ -lSystem /Library/Developer/CommandLineTools/usr/lib/clang/21/lib/darwin/libclang_rt.osx.a
         @(#)PROGRAM:ld PROJECT:ld-1267
         BUILD 18:30:29 Apr 22 2026
         configured to support archs: armv6 armv7 armv7s arm64 arm64e arm64_32 i386 x86_64 x86_64h armv6m armv7k armv7m armv7em armv8m.main armv8.1m.main
@@ -1329,7 +1292,7 @@ events:
         	/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/swift
         Framework search paths:
         	/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks
-        /usr/bin/c++  -arch arm64  -v -Wl,-v CMakeFiles/cmTC_dcdf9.dir/CMakeCXXCompilerABI.cpp.o -o cmTC_dcdf9
+        /usr/bin/c++  -arch arm64  -v -Wl,-v CMakeFiles/cmTC_772be.dir/CMakeCXXCompilerABI.cpp.o -o cmTC_772be
         
       exitCode: 0
   -
@@ -1373,19 +1336,19 @@ events:
       Parsed CXX implicit link information:
         link line regex: [^( *|.*[/\\])(ld[0-9]*(|\\.[a-rt-z][a-z]*|\\.s[a-np-z][a-z]*|\\.so[a-z]+)|CMAKE_LINK_STARTFILE-NOTFOUND|([^/\\]+-)?ld|collect2)[^/\\]*( |$)]
         linker tool regex: [^[ 	]*(->|"|[0-9]+>[ 	-]*Build:[ 	0-9]+ ms[ 	]*)?[ 	]*(([^"]*[/\\])?(ld[0-9]*(|\\.[a-rt-z][a-z]*|\\.s[a-np-z][a-z]*|\\.so[a-z]+)))("|,| |$)]
-        ignore line: [Change Dir: '/Users/colepuckett/Documents/Code/C++/http_server/build/CMakeFiles/CMakeScratch/TryCompile-dkB53z']
+        ignore line: [Change Dir: '/Users/colepuckett/Documents/Code/GitHub/HTTP_Server/build/CMakeFiles/CMakeScratch/TryCompile-WzIXqe']
         ignore line: []
-        ignore line: [Run Build Command(s): /opt/homebrew/bin/cmake -E env VERBOSE=1 /usr/bin/make -f Makefile cmTC_dcdf9/fast]
-        ignore line: [/Library/Developer/CommandLineTools/usr/bin/make  -f CMakeFiles/cmTC_dcdf9.dir/build.make CMakeFiles/cmTC_dcdf9.dir/build]
-        ignore line: [Building CXX object CMakeFiles/cmTC_dcdf9.dir/CMakeCXXCompilerABI.cpp.o]
-        ignore line: [/usr/bin/c++   -arch arm64   -v -Wl -v -MD -MT CMakeFiles/cmTC_dcdf9.dir/CMakeCXXCompilerABI.cpp.o -MF CMakeFiles/cmTC_dcdf9.dir/CMakeCXXCompilerABI.cpp.o.d -o CMakeFiles/cmTC_dcdf9.dir/CMakeCXXCompilerABI.cpp.o -c /opt/homebrew/share/cmake/Modules/CMakeCXXCompilerABI.cpp]
+        ignore line: [Run Build Command(s): /opt/homebrew/bin/cmake -E env VERBOSE=1 /usr/bin/make -f Makefile cmTC_772be/fast]
+        ignore line: [/Library/Developer/CommandLineTools/usr/bin/make  -f CMakeFiles/cmTC_772be.dir/build.make CMakeFiles/cmTC_772be.dir/build]
+        ignore line: [Building CXX object CMakeFiles/cmTC_772be.dir/CMakeCXXCompilerABI.cpp.o]
+        ignore line: [/usr/bin/c++   -arch arm64   -v -Wl -v -MD -MT CMakeFiles/cmTC_772be.dir/CMakeCXXCompilerABI.cpp.o -MF CMakeFiles/cmTC_772be.dir/CMakeCXXCompilerABI.cpp.o.d -o CMakeFiles/cmTC_772be.dir/CMakeCXXCompilerABI.cpp.o -c /opt/homebrew/share/cmake/Modules/CMakeCXXCompilerABI.cpp]
         ignore line: [Apple clang version 21.0.0 (clang-2100.1.1.101)]
         ignore line: [Target: arm64-apple-darwin25.5.0]
         ignore line: [Thread model: posix]
         ignore line: [InstalledDir: /Library/Developer/CommandLineTools/usr/bin]
         ignore line: [clang++: warning: -Wl -v: 'linker' input unused [-Wunused-command-line-argument]]
         ignore line: [ignoring nonexistent directory "/Library/Developer/CommandLineTools/usr/bin/../include/c++/v1"]
-        ignore line: [ "/Library/Developer/CommandLineTools/usr/bin/clang" -cc1 -triple arm64-apple-macosx26.0.0 -Wundef-prefix=TARGET_OS_ -Wdeprecated-objc-isa-usage -Werror=deprecated-objc-isa-usage -Werror=implicit-function-declaration -emit-obj -disable-free -clear-ast-before-backend -disable-llvm-verifier -discard-value-names -main-file-name CMakeCXXCompilerABI.cpp -mrelocation-model pic -pic-level 2 -mframe-pointer=non-leaf -fno-strict-return -ffp-contract=on -fno-rounding-math -funwind-tables=1 -fobjc-msgsend-selector-stubs -fno-sized-deallocation -target-sdk-version=26.5 -fvisibility-inlines-hidden-static-local-var -fno-modulemap-allow-subdirectory-search -fdefine-target-os-macros -fno-assume-unique-vtables -fno-modulemap-allow-subdirectory-search -enable-tlsdesc -target-cpu apple-m1 -target-feature +v8.5a -target-feature +aes -target-feature +altnzcv -target-feature +ccdp -target-feature +ccpp -target-feature +complxnum -target-feature +crc -target-feature +dotprod -target-feature +flagm -target-feature +fp-armv8 -target-feature +fp16fml -target-feature +fptoint -target-feature +fullfp16 -target-feature +jsconv -target-feature +lse -target-feature +neon -target-feature +pauth -target-feature +perfmon -target-feature +predres -target-feature +ras -target-feature +rcpc -target-feature +rdm -target-feature +sb -target-feature +sha2 -target-feature +sha3 -target-feature +specrestrict -target-feature +ssbs -target-abi darwinpcs -debugger-tuning=lldb -fdebug-compilation-dir=/Users/colepuckett/Documents/Code/C++/http_server/build/CMakeFiles/CMakeScratch/TryCompile-dkB53z -target-linker-version 1267 -v -fcoverage-compilation-dir=/Users/colepuckett/Documents/Code/C++/http_server/build/CMakeFiles/CMakeScratch/TryCompile-dkB53z -resource-dir /Library/Developer/CommandLineTools/usr/lib/clang/21 -dependency-file CMakeFiles/cmTC_dcdf9.dir/CMakeCXXCompilerABI.cpp.o.d -skip-unused-modulemap-deps -MT CMakeFiles/cmTC_dcdf9.dir/CMakeCXXCompilerABI.cpp.o -sys-header-deps -isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk -I/usr/local/include -internal-isystem /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1 -internal-isystem /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/local/include -internal-isystem /Library/Developer/CommandLineTools/usr/lib/clang/21/include -internal-externc-isystem /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include -internal-externc-isystem /Library/Developer/CommandLineTools/usr/include -internal-iframework /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks -internal-iframework /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/SubFrameworks -internal-iframework /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/Library/Frameworks -Wno-elaborated-enum-base -fdeprecated-macro -ferror-limit 19 -stack-protector 1 -fstack-check -mdarwin-stkchk-strong-link -fblocks -fencode-extended-block-signature -fregister-global-dtors-with-atexit -fgnuc-version=4.2.1 -fskip-odr-check-in-gmf -fcxx-exceptions -fexceptions -fmax-type-align=16 -fcommon -clang-vendor-feature=+disableNonDependentMemberExprInCurrentInstantiation -fno-odr-hash-protocols -clang-vendor-feature=+enableAggressiveVLAFolding -clang-vendor-feature=+revert09abecef7bbf -clang-vendor-feature=+thisNoAlignAttr -clang-vendor-feature=+thisNoNullAttr -clang-vendor-feature=+disableAtImportPrivateFrameworkInImplementationError -Wno-error=allocator-wrappers -fdwarf2-cfi-asm -o CMakeFiles/cmTC_dcdf9.dir/CMakeCXXCompilerABI.cpp.o -x c++ /opt/homebrew/share/cmake/Modules/CMakeCXXCompilerABI.cpp]
+        ignore line: [ "/Library/Developer/CommandLineTools/usr/bin/clang" -cc1 -triple arm64-apple-macosx26.0.0 -Wundef-prefix=TARGET_OS_ -Wdeprecated-objc-isa-usage -Werror=deprecated-objc-isa-usage -Werror=implicit-function-declaration -emit-obj -disable-free -clear-ast-before-backend -disable-llvm-verifier -discard-value-names -main-file-name CMakeCXXCompilerABI.cpp -mrelocation-model pic -pic-level 2 -mframe-pointer=non-leaf -fno-strict-return -ffp-contract=on -fno-rounding-math -funwind-tables=1 -fobjc-msgsend-selector-stubs -fno-sized-deallocation -target-sdk-version=26.5 -fvisibility-inlines-hidden-static-local-var -fno-modulemap-allow-subdirectory-search -fdefine-target-os-macros -fno-assume-unique-vtables -fno-modulemap-allow-subdirectory-search -enable-tlsdesc -target-cpu apple-m1 -target-feature +v8.5a -target-feature +aes -target-feature +altnzcv -target-feature +ccdp -target-feature +ccpp -target-feature +complxnum -target-feature +crc -target-feature +dotprod -target-feature +flagm -target-feature +fp-armv8 -target-feature +fp16fml -target-feature +fptoint -target-feature +fullfp16 -target-feature +jsconv -target-feature +lse -target-feature +neon -target-feature +pauth -target-feature +perfmon -target-feature +predres -target-feature +ras -target-feature +rcpc -target-feature +rdm -target-feature +sb -target-feature +sha2 -target-feature +sha3 -target-feature +specrestrict -target-feature +ssbs -target-abi darwinpcs -debugger-tuning=lldb -fdebug-compilation-dir=/Users/colepuckett/Documents/Code/GitHub/HTTP_Server/build/CMakeFiles/CMakeScratch/TryCompile-WzIXqe -target-linker-version 1267 -v -fcoverage-compilation-dir=/Users/colepuckett/Documents/Code/GitHub/HTTP_Server/build/CMakeFiles/CMakeScratch/TryCompile-WzIXqe -resource-dir /Library/Developer/CommandLineTools/usr/lib/clang/21 -dependency-file CMakeFiles/cmTC_772be.dir/CMakeCXXCompilerABI.cpp.o.d -skip-unused-modulemap-deps -MT CMakeFiles/cmTC_772be.dir/CMakeCXXCompilerABI.cpp.o -sys-header-deps -isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk -I/usr/local/include -internal-isystem /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1 -internal-isystem /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/local/include -internal-isystem /Library/Developer/CommandLineTools/usr/lib/clang/21/include -internal-externc-isystem /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include -internal-externc-isystem /Library/Developer/CommandLineTools/usr/include -internal-iframework /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks -internal-iframework /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/SubFrameworks -internal-iframework /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/Library/Frameworks -Wno-elaborated-enum-base -fdeprecated-macro -ferror-limit 19 -stack-protector 1 -fstack-check -mdarwin-stkchk-strong-link -fblocks -fencode-extended-block-signature -fregister-global-dtors-with-atexit -fgnuc-version=4.2.1 -fskip-odr-check-in-gmf -fcxx-exceptions -fexceptions -fmax-type-align=16 -fcommon -clang-vendor-feature=+disableNonDependentMemberExprInCurrentInstantiation -fno-odr-hash-protocols -clang-vendor-feature=+enableAggressiveVLAFolding -clang-vendor-feature=+revert09abecef7bbf -clang-vendor-feature=+thisNoAlignAttr -clang-vendor-feature=+thisNoNullAttr -clang-vendor-feature=+disableAtImportPrivateFrameworkInImplementationError -Wno-error=allocator-wrappers -fdwarf2-cfi-asm -o CMakeFiles/cmTC_772be.dir/CMakeCXXCompilerABI.cpp.o -x c++ /opt/homebrew/share/cmake/Modules/CMakeCXXCompilerABI.cpp]
         ignore line: [clang -cc1 version 21.0.0 (clang-2100.1.1.101) default target arm64-apple-darwin25.5.0]
         ignore line: [ignoring nonexistent directory "/usr/local/include"]
         ignore line: [ignoring nonexistent directory "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/local/include"]
@@ -1399,13 +1362,13 @@ events:
         ignore line: [ /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks (framework directory)]
         ignore line: [ /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/SubFrameworks (framework directory)]
         ignore line: [End of search list.]
-        ignore line: [Linking CXX executable cmTC_dcdf9]
-        ignore line: [/opt/homebrew/bin/cmake -E cmake_link_script CMakeFiles/cmTC_dcdf9.dir/link.txt --verbose=1]
+        ignore line: [Linking CXX executable cmTC_772be]
+        ignore line: [/opt/homebrew/bin/cmake -E cmake_link_script CMakeFiles/cmTC_772be.dir/link.txt --verbose=1]
         ignore line: [Apple clang version 21.0.0 (clang-2100.1.1.101)]
         ignore line: [Target: arm64-apple-darwin25.5.0]
         ignore line: [Thread model: posix]
         ignore line: [InstalledDir: /Library/Developer/CommandLineTools/usr/bin]
-        link line: [ "/Library/Developer/CommandLineTools/usr/bin/ld" -demangle -lto_library /Library/Developer/CommandLineTools/usr/lib/libLTO.dylib -dynamic -arch arm64 -platform_version macos 26.0.0 26.5 -syslibroot /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk -mllvm -enable-linkonceodr-outlining -o cmTC_dcdf9 -L/usr/local/lib -v CMakeFiles/cmTC_dcdf9.dir/CMakeCXXCompilerABI.cpp.o -lc++ -lSystem /Library/Developer/CommandLineTools/usr/lib/clang/21/lib/darwin/libclang_rt.osx.a]
+        link line: [ "/Library/Developer/CommandLineTools/usr/bin/ld" -demangle -lto_library /Library/Developer/CommandLineTools/usr/lib/libLTO.dylib -dynamic -arch arm64 -platform_version macos 26.0.0 26.5 -syslibroot /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk -mllvm -enable-linkonceodr-outlining -o cmTC_772be -L/usr/local/lib -v CMakeFiles/cmTC_772be.dir/CMakeCXXCompilerABI.cpp.o -lc++ -lSystem /Library/Developer/CommandLineTools/usr/lib/clang/21/lib/darwin/libclang_rt.osx.a]
           arg [/Library/Developer/CommandLineTools/usr/bin/ld] ==> ignore
           arg [-demangle] ==> ignore
           arg [-lto_library] ==> ignore, skip following value
@@ -1422,10 +1385,10 @@ events:
           arg [-mllvm] ==> ignore
           arg [-enable-linkonceodr-outlining] ==> ignore
           arg [-o] ==> ignore
-          arg [cmTC_dcdf9] ==> ignore
+          arg [cmTC_772be] ==> ignore
           arg [-L/usr/local/lib] ==> dir [/usr/local/lib]
           arg [-v] ==> ignore
-          arg [CMakeFiles/cmTC_dcdf9.dir/CMakeCXXCompilerABI.cpp.o] ==> ignore
+          arg [CMakeFiles/cmTC_772be.dir/CMakeCXXCompilerABI.cpp.o] ==> ignore
           arg [-lc++] ==> lib [c++]
           arg [-lSystem] ==> lib [System]
           arg [/Library/Developer/CommandLineTools/usr/lib/clang/21/lib/darwin/libclang_rt.osx.a] ==> lib [/Library/Developer/CommandLineTools/usr/lib/clang/21/lib/darwin/libclang_rt.osx.a]

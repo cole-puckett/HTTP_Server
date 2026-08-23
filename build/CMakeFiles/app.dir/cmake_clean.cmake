@@ -1,4 +1,6 @@
 file(REMOVE_RECURSE
+  "CMakeFiles/app.dir/Threads.cpp.o"
+  "CMakeFiles/app.dir/Threads.cpp.o.d"
   "CMakeFiles/app.dir/server.cpp.o"
   "CMakeFiles/app.dir/server.cpp.o.d"
   "app"

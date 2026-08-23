@@ -57,10 +57,10 @@ RM = /opt/homebrew/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /Users/colepuckett/Documents/Code/C++/http_server
+CMAKE_SOURCE_DIR = /Users/colepuckett/Documents/Code/GitHub/HTTP_Server
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = /Users/colepuckett/Documents/Code/C++/http_server/build
+CMAKE_BINARY_DIR = /Users/colepuckett/Documents/Code/GitHub/HTTP_Server/build
 
 #=============================================================================
 # Targets provided globally by CMake.
@@ -87,9 +87,9 @@ rebuild_cache/fast: rebuild_cache
 
 # The main all target
 all: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /Users/colepuckett/Documents/Code/C++/http_server/build/CMakeFiles /Users/colepuckett/Documents/Code/C++/http_server/build//CMakeFiles/progress.marks
+	$(CMAKE_COMMAND) -E cmake_progress_start /Users/colepuckett/Documents/Code/GitHub/HTTP_Server/build/CMakeFiles /Users/colepuckett/Documents/Code/GitHub/HTTP_Server/build//CMakeFiles/progress.marks
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 all
-	$(CMAKE_COMMAND) -E cmake_progress_start /Users/colepuckett/Documents/Code/C++/http_server/build/CMakeFiles 0
+	$(CMAKE_COMMAND) -E cmake_progress_start /Users/colepuckett/Documents/Code/GitHub/HTTP_Server/build/CMakeFiles 0
 .PHONY : all
 
 # The main clean target
@@ -129,6 +129,30 @@ app/fast:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/app.dir/build.make CMakeFiles/app.dir/build
 .PHONY : app/fast
 
+Threads.o: Threads.cpp.o
+.PHONY : Threads.o
+
+# target to build an object file
+Threads.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/app.dir/build.make CMakeFiles/app.dir/Threads.cpp.o
+.PHONY : Threads.cpp.o
+
+Threads.i: Threads.cpp.i
+.PHONY : Threads.i
+
+# target to preprocess a source file
+Threads.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/app.dir/build.make CMakeFiles/app.dir/Threads.cpp.i
+.PHONY : Threads.cpp.i
+
+Threads.s: Threads.cpp.s
+.PHONY : Threads.s
+
+# target to generate assembly for a file
+Threads.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/app.dir/build.make CMakeFiles/app.dir/Threads.cpp.s
+.PHONY : Threads.cpp.s
+
 server.o: server.cpp.o
 .PHONY : server.o
 
@@ -162,6 +186,9 @@ help:
 	@echo "... edit_cache"
 	@echo "... rebuild_cache"
 	@echo "... app"
+	@echo "... Threads.o"
+	@echo "... Threads.i"
+	@echo "... Threads.s"
 	@echo "... server.o"
 	@echo "... server.i"
 	@echo "... server.s"

@@ -53,10 +53,10 @@ RM = /opt/homebrew/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /Users/colepuckett/Documents/Code/C++/http_server
+CMAKE_SOURCE_DIR = /Users/colepuckett/Documents/Code/GitHub/HTTP_Server
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = /Users/colepuckett/Documents/Code/C++/http_server/build
+CMAKE_BINARY_DIR = /Users/colepuckett/Documents/Code/GitHub/HTTP_Server/build
 
 # Include any dependencies generated for this target.
 include CMakeFiles/app.dir/depend.make
@@ -73,30 +73,46 @@ CMakeFiles/app.dir/codegen:
 .PHONY : CMakeFiles/app.dir/codegen
 
 CMakeFiles/app.dir/server.cpp.o: CMakeFiles/app.dir/flags.make
-CMakeFiles/app.dir/server.cpp.o: /Users/colepuckett/Documents/Code/C++/http_server/server.cpp
+CMakeFiles/app.dir/server.cpp.o: /Users/colepuckett/Documents/Code/GitHub/HTTP_Server/server.cpp
 CMakeFiles/app.dir/server.cpp.o: CMakeFiles/app.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/Users/colepuckett/Documents/Code/C++/http_server/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Building CXX object CMakeFiles/app.dir/server.cpp.o"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/app.dir/server.cpp.o -MF CMakeFiles/app.dir/server.cpp.o.d -o CMakeFiles/app.dir/server.cpp.o -c /Users/colepuckett/Documents/Code/C++/http_server/server.cpp
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/Users/colepuckett/Documents/Code/GitHub/HTTP_Server/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Building CXX object CMakeFiles/app.dir/server.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/app.dir/server.cpp.o -MF CMakeFiles/app.dir/server.cpp.o.d -o CMakeFiles/app.dir/server.cpp.o -c /Users/colepuckett/Documents/Code/GitHub/HTTP_Server/server.cpp
 
 CMakeFiles/app.dir/server.cpp.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/app.dir/server.cpp.i"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /Users/colepuckett/Documents/Code/C++/http_server/server.cpp > CMakeFiles/app.dir/server.cpp.i
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /Users/colepuckett/Documents/Code/GitHub/HTTP_Server/server.cpp > CMakeFiles/app.dir/server.cpp.i
 
 CMakeFiles/app.dir/server.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/app.dir/server.cpp.s"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /Users/colepuckett/Documents/Code/C++/http_server/server.cpp -o CMakeFiles/app.dir/server.cpp.s
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /Users/colepuckett/Documents/Code/GitHub/HTTP_Server/server.cpp -o CMakeFiles/app.dir/server.cpp.s
+
+CMakeFiles/app.dir/Threads.cpp.o: CMakeFiles/app.dir/flags.make
+CMakeFiles/app.dir/Threads.cpp.o: /Users/colepuckett/Documents/Code/GitHub/HTTP_Server/Threads.cpp
+CMakeFiles/app.dir/Threads.cpp.o: CMakeFiles/app.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/Users/colepuckett/Documents/Code/GitHub/HTTP_Server/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Building CXX object CMakeFiles/app.dir/Threads.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/app.dir/Threads.cpp.o -MF CMakeFiles/app.dir/Threads.cpp.o.d -o CMakeFiles/app.dir/Threads.cpp.o -c /Users/colepuckett/Documents/Code/GitHub/HTTP_Server/Threads.cpp
+
+CMakeFiles/app.dir/Threads.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/app.dir/Threads.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /Users/colepuckett/Documents/Code/GitHub/HTTP_Server/Threads.cpp > CMakeFiles/app.dir/Threads.cpp.i
+
+CMakeFiles/app.dir/Threads.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/app.dir/Threads.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /Users/colepuckett/Documents/Code/GitHub/HTTP_Server/Threads.cpp -o CMakeFiles/app.dir/Threads.cpp.s
 
 # Object files for target app
 app_OBJECTS = \
-"CMakeFiles/app.dir/server.cpp.o"
+"CMakeFiles/app.dir/server.cpp.o" \
+"CMakeFiles/app.dir/Threads.cpp.o"
 
 # External object files for target app
 app_EXTERNAL_OBJECTS =
 
 app: CMakeFiles/app.dir/server.cpp.o
+app: CMakeFiles/app.dir/Threads.cpp.o
 app: CMakeFiles/app.dir/build.make
 app: CMakeFiles/app.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/Users/colepuckett/Documents/Code/C++/http_server/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Linking CXX executable app"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/Users/colepuckett/Documents/Code/GitHub/HTTP_Server/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Linking CXX executable app"
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/app.dir/link.txt --verbose=$(VERBOSE)
 
 # Rule to build all files generated by this target.
@@ -108,6 +124,6 @@ CMakeFiles/app.dir/clean:
 .PHONY : CMakeFiles/app.dir/clean
 
 CMakeFiles/app.dir/depend:
-	cd /Users/colepuckett/Documents/Code/C++/http_server/build && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /Users/colepuckett/Documents/Code/C++/http_server /Users/colepuckett/Documents/Code/C++/http_server /Users/colepuckett/Documents/Code/C++/http_server/build /Users/colepuckett/Documents/Code/C++/http_server/build /Users/colepuckett/Documents/Code/C++/http_server/build/CMakeFiles/app.dir/DependInfo.cmake "--color=$(COLOR)" app
+	cd /Users/colepuckett/Documents/Code/GitHub/HTTP_Server/build && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /Users/colepuckett/Documents/Code/GitHub/HTTP_Server /Users/colepuckett/Documents/Code/GitHub/HTTP_Server /Users/colepuckett/Documents/Code/GitHub/HTTP_Server/build /Users/colepuckett/Documents/Code/GitHub/HTTP_Server/build /Users/colepuckett/Documents/Code/GitHub/HTTP_Server/build/CMakeFiles/app.dir/DependInfo.cmake "--color=$(COLOR)" app
 .PHONY : CMakeFiles/app.dir/depend
 

@@ -1,8 +1,14 @@
 [
 {
-  "directory": "/Users/colepuckett/Documents/Code/C++/http_server/build",
-  "command": "/usr/bin/c++   -std=gnu++23 -arch arm64 -o CMakeFiles/app.dir/server.cpp.o -c /Users/colepuckett/Documents/Code/C++/http_server/server.cpp",
-  "file": "/Users/colepuckett/Documents/Code/C++/http_server/server.cpp",
+  "directory": "/Users/colepuckett/Documents/Code/GitHub/HTTP_Server/build",
+  "command": "/usr/bin/c++   -std=gnu++23 -arch arm64 -o CMakeFiles/app.dir/server.cpp.o -c /Users/colepuckett/Documents/Code/GitHub/HTTP_Server/server.cpp",
+  "file": "/Users/colepuckett/Documents/Code/GitHub/HTTP_Server/server.cpp",
   "output": "CMakeFiles/app.dir/server.cpp.o"
+},
+{
+  "directory": "/Users/colepuckett/Documents/Code/GitHub/HTTP_Server/build",
+  "command": "/usr/bin/c++   -std=gnu++23 -arch arm64 -o CMakeFiles/app.dir/Threads.cpp.o -c /Users/colepuckett/Documents/Code/GitHub/HTTP_Server/Threads.cpp",
+  "file": "/Users/colepuckett/Documents/Code/GitHub/HTTP_Server/Threads.cpp",
+  "output": "CMakeFiles/app.dir/Threads.cpp.o"
 }
 ]
