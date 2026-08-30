@@ -1,6 +1,5 @@
 #include <atomic>
 #include <cstddef>
-#include <string>
 #include <thread>
 #include <sys/types.h>
 #include <sys/socket.h>
@@ -13,8 +12,11 @@
 #include <sys/wait.h>
 #include "Threads.hpp"
 #include <vector>
-#include <queue>
 #include <functional>
+
+// TODO: handle connection and job pushing and popping then push changes
+// then, handle receiving loop for http_handlers and push real jobs onto the queue
+// then, handle job handling
 
 using std::println;
 
@@ -24,13 +26,11 @@ int main() {
     // gets address info
     master_thread.get_addrinfo();
     println("Successfully got address info");
-    
-    
 
     // handles socket(), setsockopt(), bind(), listen()
     master_thread.setup();
     short port {8080};
-    println("Successfully setup socket, listening on port {}\n", port);
+    println("Successfully setup socket, listening on port {}:\n", port);
 
 
     const short thread_count = std::thread::hardware_concurrency();
@@ -51,28 +51,24 @@ int main() {
 
     short current_http_threads {}, current_task_threads {};
 
-    // we need to continually loop through and be looking to accept new connections
-    // we must check if we need 
-    // 1. a new thread
-    // 2. if a thread needs a new file descriptor
-    // 3. if the threads are all done
+    // use an atomic stop flag to know when to exit all threads
+    // will handle ctrl + c from the user to exit cleanly
 
-    // we can spawn in all our threads and pass in the file descriptor queue by reference
-    // that way, we won't have to kill a thread and spawn a new one if the connection has an error in a thread. we can just pull the next one off the job queue, but we must use a mutex
+    // queues and mutexes
+    ConnectionQueue connections;
+    JobQueue jobs;
+
+    println("Launching Threads");
 
     for (int i{}; i < task_threadcount; ++i){
-        task_threads.emplace_back(std::thread {task_handler{}});
+        task_threads.emplace_back(std::thread {task_handler{}, std::ref(jobs)});
         current_task_threads++;
     }
-
-    // connected file descriptors queue
-    std::queue<int> connection_fds;
-    std::mutex fd_mutex;
     
     std::atomic<bool> keep_running {true};
 
     for (int i{}; i < http_threadcount; ++i){
-        http_threads.emplace_back(std::thread{http_handler{}, std::ref(connection_fds), std::ref(fd_mutex), std::ref(keep_running)});
+        http_threads.emplace_back(std::thread{http_handler{}, std::ref(jobs), std::ref(connections), std::ref(keep_running)});
         current_http_threads++;
     }
 
@@ -81,10 +77,8 @@ int main() {
         int fd = master_thread.accept_fd();
 
         if (fd != -1){
-            // lock mutex
-            std::scoped_lock lock {fd_mutex};
-            connection_fds.push(fd);
-            // notify one
+            // lock mutex and push, also calls notify_one
+            connections.push(fd);
         }
 
     }

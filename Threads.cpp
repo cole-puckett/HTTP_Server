@@ -1,6 +1,7 @@
 #include "Threads.hpp"
 #include <cstdlib>
 #include <cstring>
+#include <mutex>
 #include <netdb.h>
 #include <cerrno>
 #include <stdexcept>
@@ -13,15 +14,6 @@
 #include <cerrno>
 #include <print>
 #include <unistd.h>
-
-void http_handler::operator()(std::queue<int> &fds, std::mutex &fd_mutex, std::atomic<bool> &keep_running) {
-
-}
-
-
-http_handler::http_handler(){
-
-}
 
 masterThread::masterThread() {
     hints.ai_family = AF_INET6;
@@ -118,10 +110,65 @@ int masterThread::accept_fd(){
     return -1;
 }
 
-void task_handler::operator()(){
+
+void http_handler::operator()(JobQueue &jobs, ConnectionQueue &connections, std::atomic<bool> &keep_running) {
+    while (keep_running) {
+        new_fd_ = connections.pop();
+        receive_loop(jobs);
+    }
 
 }
 
-task_handler::task_handler(){
+void http_handler::receive_loop(JobQueue &jobs) {
+    recv_bytes_ = recv(new_fd_, buffer, max_length, 0);
 
+    // parse http request
+
+    // respond
+
+    Job job;
+    // push job onto jobs queue
+    jobs.push(std::move(job));
+}
+
+
+void task_handler::operator()(JobQueue &jobs){
+    Job job = jobs.pop();
+
+    // push job id and status onto jobMap
+
+    // work job
+
+    // update status to finished
+}
+
+void ConnectionQueue::push(int fd){
+    {
+        std::scoped_lock<std::mutex> lock {fd_mutex};
+        fds.push(fd);
+    }
+    fd_cv.notify_one(); 
+}
+
+int ConnectionQueue::pop() {
+    std::unique_lock<std::mutex> lock {fd_mutex};
+    fd_cv.wait(lock, [&](){ return !fds.empty(); });
+    int fd = fds.front();
+    fds.pop();
+    lock.unlock();
+    return fd;
+}
+
+void JobQueue::push(Job &&job) {
+    std::scoped_lock lock {job_mutex};
+    jobs.push(std::move(job));
+}
+
+Job JobQueue::pop(){
+    std::unique_lock lock {job_mutex};
+    job_cv.wait(lock, [&]() { return !jobs.empty(); });
+    Job job = std::move(jobs.front());
+    jobs.pop();
+    lock.unlock();
+    return job;
 }
