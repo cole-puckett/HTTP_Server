@@ -1,4 +1,5 @@
 #include "Threads.hpp"
+#include <atomic>
 #include <cstdlib>
 #include <cstring>
 #include <mutex>
@@ -9,11 +10,13 @@
 #include <sys/socket.h>
 #include <sys/wait.h>
 #include <netinet/in.h>
+#include <netinet/tcp.h>
 #include <netdb.h>
 #include <arpa/inet.h>
 #include <cerrno>
 #include <print>
 #include <unistd.h>
+#include <string>
 
 masterThread::masterThread() {
     hints.ai_family = AF_INET6;
@@ -25,6 +28,11 @@ masterThread::~masterThread(){
     if (results != nullptr) {
         freeaddrinfo(results);
     }
+
+    if (sock_fd_ != -1){
+        close(sock_fd_);
+    }
+
 }
 
 void masterThread::get_addrinfo(){
@@ -67,13 +75,22 @@ bool masterThread::setup_socket(struct addrinfo *ptr) {
 
 bool masterThread::set_socket_options(struct addrinfo *ptr){
     int off {};
-    if (setsockopt(sock_fd_, IPPROTO_IPV6, IPV6_V6ONLY, &off, sizeof(off)) != -1) {
-        return true;
+    int yes {1};
+
+    auto fail_and_cleanup = [&]() {
+        std::println(stderr, "Set socket options failed: {}", static_cast<std::string>(std::strerror(errno)));
+        close(sock_fd_);
+        sock_fd_ = -1;
+        return false;
+    };
+
+    if (setsockopt(sock_fd_, IPPROTO_IPV6, IPV6_V6ONLY, &off, sizeof(off)) == -1) {
+        return fail_and_cleanup();
+    } else if (setsockopt(sock_fd_, SOL_SOCKET, SO_REUSEADDR, &yes, sizeof(yes)) == -1) {
+        return fail_and_cleanup();
     }
     
-    std::println(stderr, "Set socket options failed: {}", static_cast<std::string>(std::strerror(errno)));
-    close(sock_fd_);
-    return false;
+    return true;
 }
 
 bool masterThread::setup_bind(struct addrinfo *ptr){
@@ -83,6 +100,7 @@ bool masterThread::setup_bind(struct addrinfo *ptr){
 
     std::println(stderr, "Socket bind failed: {}", static_cast<std::string>(std::strerror(errno)));
     close(sock_fd_);
+    sock_fd_ = -1;
     return false;
 }
 
@@ -93,47 +111,325 @@ bool masterThread::setup_listen(int queue_size){
 
     std::println(stderr, "Failed to listen: {}", static_cast<std::string>(std::strerror(errno)));
     close(sock_fd_);
+    sock_fd_ = -1;
     return false;
 }
 
 
 int masterThread::accept_fd(){
-    struct sockaddr other_sockaddr;
-    socklen_t size = sizeof(other_sockaddr);
-    int new_fd = accept(sock_fd_, &other_sockaddr, &size);
+    
+    int new_fd = accept(sock_fd_, nullptr, nullptr);
 
-    if (new_fd != -1) {
-        return new_fd;
+    struct timeval tv;
+    tv.tv_sec = 1;
+    tv.tv_usec = 0;
+    
+    int flag = 1;
+
+    auto fail_and_cleanup = [&]() {
+        std::println(stderr, "Failed to set socket options: {}", static_cast<std::string>(std::strerror(errno)));
+        close(new_fd);
+        return -1;
+    };
+
+    if (new_fd == -1) {
+        std::println(stderr, "Failed to accept: {}", static_cast<std::string>(std::strerror(errno)));
+        return -1;
+    } else if (setsockopt(new_fd, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv)) == -1) {
+        return fail_and_cleanup();
+    } else if (setsockopt(new_fd, IPPROTO_TCP, TCP_NODELAY, &flag, sizeof(flag)) == -1) {
+        return fail_and_cleanup();
     }
 
-    std::println(stderr, "Failed to accept: {}", static_cast<std::string>(std::strerror(errno)));
-    return -1;
+    return new_fd;
 }
 
 
 void http_handler::operator()(JobQueue &jobs, ConnectionQueue &connections, std::atomic<bool> &keep_running) {
-    while (keep_running) {
+    
+    // TODO:
+        // successfully parse GET vs POST and pull the number 'n' out of the requests
+        // handle reading more or less than the amount we wanted in the buffer
+
+    while (keep_running){
         new_fd_ = connections.pop();
-        receive_loop(jobs);
+        receive_loop(jobs, keep_running);
+        reset_buffer();
+    }
+}
+
+void http_handler::receive_loop(JobQueue &jobs, std::atomic<bool>& keep_running){
+    
+    // POST requests - either from wrk or Python, no need to separate how they're handled
+        // 1. parse the request
+        // 2. find fibonacci number for the job
+        // 3. build and send response
+        // 4. push job onto the job queue and write pending into the job map
+
+    // GET requests - from Python, checking a job's status after it has been submitted
+        // 1. parse request for job ID
+        // 2. lookup job ID in JobMap
+        // 3. build response and send it back
+
+    // will only exit loop upon error forcing us to return or the atomic shutdown flag
+
+    /* Steps:
+        1. read all the headers
+        2. find content length and request type (GET vs POST)
+        3. send a response
+        4. either create a job or perform a lookup in the jobs map
+        5. repeat until forced to go back
+    */
+
+    while (keep_running){
+    
+        // will set body_start_ to be the first byte after the headers / first byte of the request body
+        
+        if (!get_all_bytes()){
+            // problem with header, recv() calls, connection closed, or another error
+            return;     // go get another fd from the queue
+        }
+        
+        
+        if (method_ == HttpMethod::GET){
+            // perform lookup in JobMap
+            // then respond with status returned
+        } else if (method_ == HttpMethod::POST){
+            char msg[] = "HTTP/1.1 200 OK\r\nConnection: keep-alive\r\nContent-Length: 0\r\n\r\n";
+            send(new_fd_, msg, strlen(msg), 0);     // respond
+            Job job {parse_number()};       // parse http request and construct job with returned fibonacci number
+    
+            // push job onto jobs queue
+            jobs.push(std::move(job));
+        }
+
+        reset_buffer();     // move all extra buffer bytes read in to the front
+
+    }
+}
+
+bool http_handler::get_all_bytes(){
+
+    // going to keep track of current bytes with recv_bytes_
+    // going to read until we have read all the headers, indicated by \r\n\r\n
+    // we will parse each header line with memcmp for "Content-Length:" (memcmp is optimized with SIMD and unsafe compared to strncmp)
+    // then, we will use recv_bytes_ >= body_start + content_length to ensure enough bytes are read from recv()
+
+    bool read_header {false};
+
+    // we have to read before calling recv() because the bytes could already be leftover in the buffer
+    read_header = header_read();
+
+    // if the headers did exist but the formatting was wrong, we have to return without ever calling recv()
+    if (new_fd_ == -1){
+        // bad http formatting request, file descriptor has been closed
+        // return to get a new fd from the queue
+        return false;
+    }
+    
+    // main loop
+    // read until we have read all of the headers
+    while (!read_header){
+        int new_bytes = recv(new_fd_, (buffer + recv_bytes_), max_length_ - recv_bytes_, 0);
+        
+        if (new_bytes <= 0){
+            // connection closed or error or timeout, return and get a new fd
+            close(new_fd_);
+            return false;
+        }
+        
+        recv_bytes_ += new_bytes;
+        read_header = header_read();
+        
+        if (new_fd_ == -1){
+            // bad http formatting request, file descriptor has been closed
+            // return to get a new fd from the queue
+            return false;
+        }
+    }
+
+    // header has been read, must parse for content_length and GET or POST request
+    if (!get_length_and_method()){  // method will close socket upon failure, we just have to return
+        return false;
+    }
+
+    while (recv_bytes_ < body_start_ + content_length_){
+        int new_bytes = recv(new_fd_, (buffer + recv_bytes_), max_length_ - recv_bytes_, 0);
+        
+        if (new_bytes <= 0){
+            // connection closed or error or timeout, return and get a new fd
+            close(new_fd_);
+            return false;
+        }
+
+        recv_bytes_ += new_bytes;
+    }
+
+    return true;
+}
+
+bool http_handler::header_read(){
+
+
+    // TODO: set socket recv timeout options and make sure a full buffer with no \r\n
+        // gets returned an error response
+    
+    // we must check the number of bytes read by recv to ensure the connection is not
+        // closed or that there is no error returned
+        // log errors with strerror and ensure to close all fds that we aren't going
+        // to use anymore
+    
+    // the timeout option is needed so that when keep_running is turned false that
+        // threads are not stuck waiting on a recv() call
+        // on specific errors go back to the main operator() function to check keep_running
+
+    const char* header_end = "\r\n";
+    char bad_format_msg[] = "HTTP/1.1 400 Bad Request\r\nConnection: close\r\nContent-Length: 0\r\n\r\n";
+
+    for (int i{}; i < recv_bytes_ - 3; ++i){    // - 3 to make sure there's enough space in the buffer for \r\n\r\n
+        if (buffer[i] == '\r'){
+            if (buffer[i + 1] != '\n'){
+                // bad request format, \r was not followed by \n
+                send(new_fd_, bad_format_msg, strlen(bad_format_msg), 0);
+                close(new_fd_);
+                new_fd_ = -1;
+                return false;
+
+            } else {
+                if (memcmp((buffer + i + 2), header_end, 2) == 0){
+                    body_start_ = i + 4;
+                    return true;
+                }
+            }
+        }
+    }
+
+    if (recv_bytes_ == max_length_){
+        send(new_fd_, bad_format_msg, strlen(bad_format_msg), 0);
+        close(new_fd_);
+        new_fd_ = -1;   
+    }
+
+    return false;
+}
+
+bool http_handler::get_length_and_method(){
+
+    const char* post = "POST";
+    const char* get = "GET";
+
+    char unallowed_method_msg[] = "HTTP/1.1 405 Method Not Allowed\r\nAllow: GET, POST\r\nContent-Length: 0\r\nConnection: close\r\n\r\n";
+    char bad_format_msg[] = "HTTP/1.1 400 Bad Request\r\nConnection: close\r\nContent-Length: 0\r\n\r\n";
+
+    bool get_request = memcmp(buffer, get, 3) == 0;
+    bool post_request = memcmp(buffer, post, 4) == 0;
+
+    if (get_request){
+        method_ = HttpMethod::GET;
+    } else if (post_request){
+        method_ = HttpMethod::POST;
+    } else {
+        method_ = HttpMethod::INVALID;
+        send(new_fd_, unallowed_method_msg, strlen(unallowed_method_msg), 0);
+        close(new_fd_);
+        new_fd_ = -1;
+        return false;
+    }
+
+    bool found {false};
+    const char* header = "Content-Length:";
+    int size = strlen(header);
+    int i {};
+
+    for (; i < recv_bytes_ - size; ++i){
+        if (buffer[i] == 'C'){
+            
+            found = memcmp((buffer + i), header, size) == 0;
+
+            if (found) {
+                break;
+            }
+
+        }
+    }
+
+    content_length_ = 0;
+
+    if (found){
+        
+        i += strlen(header);    // jump past "Content-Length:"
+        
+        while (buffer[i] == ' '){
+            i++;    // skip any whitespace
+        }
+
+        while (buffer[i] >= '0' && buffer[i] <= '9'){   // while it's a numeric character
+            content_length_ = content_length_ * 10 + (buffer[i] - '0');
+            i++;
+        }
+
+        // ensure the content_length in request is not huge and would go past our buffer limits
+        if (body_start_ + content_length_ > max_length_){
+            send(new_fd_, bad_format_msg, strlen(bad_format_msg), 0);
+            close(new_fd_);
+            new_fd_ = -1;
+            return false;
+        }    
+
+        return true;
+
+    } else {
+        send(new_fd_, bad_format_msg, strlen(bad_format_msg), 0);
+        close(new_fd_);
+        new_fd_ = -1;
+        return false;
     }
 
 }
 
-void http_handler::receive_loop(JobQueue &jobs) {
-    recv_bytes_ = recv(new_fd_, buffer, max_length, 0);
+int http_handler::parse_number(){
+    
+    // Example:
+    // content-length: 4
+    // body_start: index 4
+    // bytes: (header) 0123 4567 (content)
+    // would loop 4,5,6,7 (from 4 to < 8)
+    // true amount of bytes in the buffer is 8, so body_start + content_length should =< recv_bytes_
 
-    // parse http request
+    int fib = 0;
 
-    // respond
+    for (int i{body_start_}; i < body_start_ + content_length_; ++i){
+        
+        if (buffer[i] >= '0' && buffer[i] <= '9'){
+            fib = fib * 10 + (buffer[i] - '0');
+        }
+        
+    }
+    
+    return fib;
+}
 
-    Job job;
-    // push job onto jobs queue
-    jobs.push(std::move(job));
+void http_handler::reset_buffer(){
+    
+    // reset the buffer to move the bytes read past our 1st request to the front of the buffer
+    // will also reset associated variables to be ready for the next request
+
+    int used_bytes = body_start_ + content_length_;
+    int leftover = recv_bytes_ - used_bytes;
+
+    memmove(buffer, (buffer + used_bytes), leftover);
+
+    method_ = HttpMethod::INVALID;
+    content_length_ = 0;
+    body_start_ = 0;
+    recv_bytes_ = leftover;
 }
 
 
-void task_handler::operator()(JobQueue &jobs){
-    Job job = jobs.pop();
+
+void task_handler::operator()(JobQueue &jobs, std::atomic<bool>& keep_running, std::unordered_map<int, std::string>& JobMap){
+    Job job = std::move(jobs.pop());
+
 
     // push job id and status onto jobMap
 
@@ -152,7 +448,7 @@ void ConnectionQueue::push(int fd){
 
 int ConnectionQueue::pop() {
     std::unique_lock<std::mutex> lock {fd_mutex};
-    fd_cv.wait(lock, [&](){ return !fds.empty(); });
+    fd_cv.wait(lock, [&]() { return !fds.empty(); });
     int fd = fds.front();
     fds.pop();
     lock.unlock();
@@ -160,15 +456,21 @@ int ConnectionQueue::pop() {
 }
 
 void JobQueue::push(Job &&job) {
-    std::scoped_lock lock {job_mutex};
-    jobs.push(std::move(job));
+    {
+        std::scoped_lock lock {job_mutex};
+        jobs.push(std::move(job));
+    }
+    job_cv.notify_one();
 }
 
 Job JobQueue::pop(){
     std::unique_lock lock {job_mutex};
     job_cv.wait(lock, [&]() { return !jobs.empty(); });
+    
     Job job = std::move(jobs.front());
     jobs.pop();
     lock.unlock();
     return job;
 }
+
+std::atomic<int> Job::next_id_ {};

@@ -8,15 +8,24 @@
 #include <arpa/inet.h>
 #include <netinet/in.h>
 #include <queue>
+#include <unordered_map>
+#include <string>
 #include <mutex>
 #include <atomic>
 
 class Job {
 private:
     int id_;
-    
+    int fibonacci_;
+    static std::atomic<int> next_id_;
+
 public:
     // define move constructor and other operations
+    Job() = delete;
+    Job(int fib) : fibonacci_{fib}, id_{next_id_.fetch_add(1)} {}     // construct with given fibonacci number
+    Job(Job && rhs) = default;
+    Job(const Job & rhs) = delete;
+    Job & operator=(Job && rhs) = default;
 
 };
 
@@ -42,20 +51,31 @@ private:
 public:
     // JobQueue();
     void push(Job &&job);
-    Job pop();
+    Job pop();  // move semantics / copy elision
     // ~JobQueue();
 };
 
-const short max_length {300};
+enum class HttpMethod {GET, POST, INVALID};
 
 class http_handler {
-private:
+    private:
+    static constexpr short max_length_ {1024};
     int new_fd_ {};
     int recv_bytes_ {};
-    char buffer[max_length];
+    char buffer[max_length_] {};
+    int content_length_ {};
+    int body_start_ {};
+    HttpMethod method_ {HttpMethod::INVALID};
+
+    bool header_read();     // are all the headers of the request read?
+    bool get_length_and_method();
+    bool get_all_bytes();   // read into the buffer and set the first character of the body of the request
+    int parse_number();    // return fibonacci number or job ID number
+    void reset_buffer();    // reset character buffer and per-request class data members
+
 public:
     void operator()(JobQueue &jobs, ConnectionQueue &connections, std::atomic<bool> &keep_running);
-    void receive_loop(JobQueue &jobs);
+    void receive_loop(JobQueue &jobs, std::atomic<bool>& keep_running);
 };
 
 // master thread that will handle the setup of sockets and then the delegation to worker threads
@@ -82,7 +102,7 @@ public:
 
 class task_handler {
 public:
-    void operator()(JobQueue &jobs);
+    void operator()(JobQueue &jobs, std::atomic<bool>& keep_running, std::unordered_map<int, std::string>& JobMap);
 };
 
 #endif
