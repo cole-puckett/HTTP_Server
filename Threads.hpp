@@ -72,6 +72,7 @@ class http_handler {
     bool get_all_bytes();   // read into the buffer and set the first character of the body of the request
     int parse_number();    // return fibonacci number or job ID number
     void reset_buffer();    // reset character buffer and per-request class data members
+    void clear();           // clear/reset HTTP request-related variables, helps upon error returns and getting a new fd
 
 public:
     void operator()(JobQueue &jobs, ConnectionQueue &connections, std::atomic<bool> &keep_running);
