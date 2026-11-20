@@ -326,6 +326,8 @@ bool http_handler::get_length_and_method(){
 
     if (get_request){
         method_ = HttpMethod::GET;
+        content_length_ = 0;
+        return true;
     } else if (post_request){
         method_ = HttpMethod::POST;
     } else {
