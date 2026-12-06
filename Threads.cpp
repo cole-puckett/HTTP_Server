@@ -201,12 +201,20 @@ void http_handler::receive_loop(JobQueue &jobs, JobMap& job_map, std::atomic<boo
             // perform lookup in JobMap
             // then respond with status returned
         } else if (method_ == HttpMethod::POST){
-            char msg[] = "HTTP/1.1 200 OK\r\nConnection: keep-alive\r\nContent-Length: 0\r\n\r\n";
-            send(new_fd_, msg, strlen(msg), 0);     // respond
-            Job job {parse_number()};       // parse http request and construct job with returned fibonacci number
-    
-            // push job onto jobs queue
-            jobs.push(std::move(job));
+            Job job {parse_number()};   // parse http request and construct job with returned fibonacci number
+            int id = job.get_id();     // grab assigned id
+            jobs.push(std::move(job));      // push job onto jobs queue
+
+            std::string msg {"HTTP/1.1 201 Created\r\nContent-Type: application/json\r\nConnection: keep-alive\r\nContent-Length: "};
+            msg.reserve(msg.size() + 25);   // arbitrary number big enough to fit the rest of the response without more allocations
+            
+            std::string body = "{\"id\": " + std::to_string(id) + '}';     // build response body
+            
+            std::string append = std::to_string(body.size()) + "\r\n\r\n" + body;   // get response body content-length
+            msg.append(append);     // append to the response
+
+            send(new_fd_, msg.data(), msg.size(), 0);     // respond
+            
         }
 
         reset_buffer();     // move all extra buffer bytes read in to the front
