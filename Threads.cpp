@@ -145,7 +145,7 @@ int masterThread::accept_fd(){
 }
 
 
-void http_handler::operator()(JobQueue &jobs, ConnectionQueue &connections, std::atomic<bool> &keep_running) {
+void http_handler::operator()(JobQueue& jobs, ConnectionQueue& connections, JobMap& job_map, std::atomic<bool> &keep_running) {
     
     // TODO:
         // successfully parse GET vs POST and pull the number 'n' out of the requests
@@ -153,12 +153,12 @@ void http_handler::operator()(JobQueue &jobs, ConnectionQueue &connections, std:
 
     while (keep_running){
         new_fd_ = connections.pop();
-        receive_loop(jobs, keep_running);
+        receive_loop(jobs, job_map,keep_running);
         clear();    // will clear/reset class HTTP request-related variables
     }
 }
 
-void http_handler::receive_loop(JobQueue &jobs, std::atomic<bool>& keep_running){
+void http_handler::receive_loop(JobQueue &jobs, JobMap& job_map, std::atomic<bool>& keep_running){
     
     // POST requests - either from wrk or Python, no need to separate how they're handled
         // 1. parse the request
@@ -435,7 +435,7 @@ void http_handler::clear(){
     method_ = HttpMethod::INVALID;
 }
 
-void task_handler::operator()(JobQueue &jobs, std::atomic<bool>& keep_running, std::unordered_map<int, std::string>& JobMap){
+void task_handler::operator()(JobQueue &jobs, JobMap& job_map, std::atomic<bool>& keep_running){
     Job job = std::move(jobs.pop());
 
 

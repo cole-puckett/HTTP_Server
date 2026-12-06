@@ -13,20 +13,38 @@
 #include <mutex>
 #include <atomic>
 
+enum JobStatus {PENDING, FINISHED};
+
 class Job {
 private:
     int id_;
     int fibonacci_;
     static std::atomic<int> next_id_;
+    JobStatus status_;
+    int result_;
 
 public:
     // define move constructor and other operations
     Job() = delete;
-    Job(int fib) : fibonacci_{fib}, id_{next_id_.fetch_add(1)} {}     // construct with given fibonacci number
+    Job(int fib) : id_{next_id_.fetch_add(1)}, fibonacci_{fib},
+    status_{PENDING}, result_{-1} {}     // construct with given fibonacci number
+
     Job(Job && rhs) = default;
     Job(const Job & rhs) = delete;
     Job & operator=(Job && rhs) = default;
+    int get_id() const { return id_; }
+    JobStatus get_status() const { return status_; }
 
+};
+
+class JobMap {
+private:
+    std::unordered_map<int, Job> map;
+    std::mutex map_mutex;
+    std::condition_variable map_cv;
+public:
+    void push(Job&& job);
+    int lookup(int id);
 };
 
 
@@ -75,8 +93,8 @@ class http_handler {
     void clear();           // clear/reset HTTP request-related variables, helps upon error returns and getting a new fd
 
 public:
-    void operator()(JobQueue &jobs, ConnectionQueue &connections, std::atomic<bool> &keep_running);
-    void receive_loop(JobQueue &jobs, std::atomic<bool>& keep_running);
+    void operator()(JobQueue &jobs, ConnectionQueue &connections, JobMap& job_map, std::atomic<bool> &keep_running);
+    void receive_loop(JobQueue &jobs, JobMap& job_map, std::atomic<bool>& keep_running);
 };
 
 // master thread that will handle the setup of sockets and then the delegation to worker threads
@@ -103,7 +121,7 @@ public:
 
 class task_handler {
 public:
-    void operator()(JobQueue &jobs, std::atomic<bool>& keep_running, std::unordered_map<int, std::string>& JobMap);
+    void operator()(JobQueue &jobs, JobMap& job_map, std::atomic<bool>& keep_running);
 };
 
 #endif

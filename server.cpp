@@ -73,18 +73,18 @@ int main() {
     std::atomic<bool> keep_running {true};
 
     // Hashmap for the jobs being worked, allows them to be looked up
-    std::unordered_map<int, std::string> JobMap;
+    JobMap job_map;
 
     println("Launching Threads");
 
     for (int i{}; i < task_threadcount; ++i){
-        task_threads.emplace_back(std::thread {task_handler{}, std::ref(jobs), std::ref(keep_running), std::ref(JobMap)});
+        task_threads.emplace_back(std::thread {task_handler{}, std::ref(jobs), std::ref(job_map), std::ref(keep_running)});
         current_task_threads++;
     }
     
 
     for (int i{}; i < http_threadcount; ++i){
-        http_threads.emplace_back(std::thread{http_handler{}, std::ref(jobs), std::ref(connections), std::ref(keep_running)});
+        http_threads.emplace_back(std::thread{http_handler{}, std::ref(jobs), std::ref(connections), std::ref(job_map), std::ref(keep_running)});
         current_http_threads++;
     }
 
