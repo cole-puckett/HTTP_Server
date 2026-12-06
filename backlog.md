@@ -10,10 +10,6 @@ Open work only. Settled design decisions live in design.md
 
 - [x] set default thread values if hardware_concurrency returns 0
 
-### GitHub
-
-- [ ] which changes do i commit, i haven't made commits in a long time and i feel as though i've implemented too much
-
 ### get_all_bytes
 
 - [x] Check `recv()` return value on every call (0 = peer closed, -1 = error/timeout via errno)
@@ -34,12 +30,17 @@ Open work only. Settled design decisions live in design.md
 - [x] advance when the character is 'C' but not the beginning of "Content-Length:"
 - [x] handle parsing a request with no "Content-Length:" and close the socket
 
+### Error messages and avoiding copies
+
+- [ ] move error const char [] arrays to an unnamed namesapce with constexpr string_view's to avoid O(n) strlen()
+- [ ] figure out wrapping send(), close(), new_fd = -1, and return false
+
 ### header_read
 
 - [x] Scan for full 4-byte `"\r\n\r\n"` across the accumulated buffer (don’t false-negative on a terminator split across `recv`s)
 - [x] Enough bytes after `\r` but not `\n` → bad request, close fd; not enough bytes yet → need more data, not an error
 - [x] Buffer full with no `\r\n\r\n` → error response, then close
-- [ ] return upon GET method, GET requests have no content-length
+- [x] return upon GET method, GET requests have no content-length
 
 ### get_content_length
 
@@ -49,11 +50,16 @@ Open work only. Settled design decisions live in design.md
 ### parse / receive_loop
 
 - [x] Distinguish GET vs POST; pull `n` from POST body / job id from GET path
-- [ ] reset all request-related variables upon getting a new file descriptor from the queue
-- [ ] POST path: parse → assign job → respond `201 {"id": X}` → push Job → mark pending in JobMap
+- [x] reset all request-related variables upon getting a new file descriptor from the queue with clear() method
+- [ ] implement JobMap methods for reading and writing to the map thread-safe
+- [ ] handle returning an enum to avoid string copies and send GET request response
+- [ ] fix request responses for "id" or "n" and what value comes out of the job map lookup
+- [x] POST path: parse → assign job → respond `201 {"id": X}` → push Job → mark pending in JobMap
 - [ ] GET path: parse job id → lookup JobMap → respond `200 {"id","status","result"}` (no push to JobQueue)
+- [x] implement parse_id() to get the job id from the GET request url
 - [x] Keep-alive: loop on same fd until connection closed, then pop next fd
 - [ ] Finish incomplete `send(...)` / Job construction / `jobs.push` in `receive_loop`
+- [ ] `sendall() wrapper`
 
 ### Socket / shutdown plumbing (tied to recv loop)
 
@@ -65,3 +71,7 @@ Open work only. Settled design decisions live in design.md
 - [ ] Write job id + pending status into JobMap when work starts
 - [ ] Compute fibonacci for the job
 - [ ] Update JobMap to finished (with result)
+
+### Optional additions
+
+- [ ] reject GET requests with a body

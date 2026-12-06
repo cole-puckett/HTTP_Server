@@ -48,3 +48,7 @@ curl -X POST http://localhost:8080 -d "hello" --next -X POST http://localhost:80
 - 2026-11-15: individual helper methods send() the error response and close() the fd before returning an error response so that the main receive_loop() and get_all_bytes() can typically just return to get another fd from the queue
 - 2026-11-15: parse the method and Content-length in one method, both added as class data members because they are owned by the class. Also helps avoid passing both between every helper method
 - 2026-11-15: fib_ (fibonacci) data member taken out of http_handler class, that data is to be parsed and used to construct a Job, not data owned by the request handler class
+- 2026-11-20: per-request variables are placed into the http_handler class and reset after every request to avoid passing between all helper functions
+- 2026-11-20: HTTP method specified by HttpMethod enum
+- 2026-11-22: reset_buffer() method to reset per-request variables upon the closing of a socket
+- 2026-12-06: GET request responses include id, status, n, and result. Helps to verify calculations and server functionality
