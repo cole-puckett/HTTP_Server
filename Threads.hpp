@@ -88,7 +88,8 @@ class http_handler {
     bool header_read();     // are all the headers of the request read?
     bool get_length_and_method();
     bool get_all_bytes();   // read into the buffer and set the first character of the body of the request
-    int parse_number();    // return fibonacci number or job ID number
+    int parse_number();    // return fibonacci number from a POST request
+    int parse_id();        // parse the id from a GET request
     void reset_buffer();    // reset character buffer and per-request class data members
     void clear();           // clear/reset HTTP request-related variables, helps upon error returns and getting a new fd
 

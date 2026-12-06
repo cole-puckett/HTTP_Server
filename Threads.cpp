@@ -192,6 +192,12 @@ void http_handler::receive_loop(JobQueue &jobs, JobMap& job_map, std::atomic<boo
         
         
         if (method_ == HttpMethod::GET){
+            int lookup_id = parse_id();
+            
+            if (lookup_id == -1){   // bad GET request url formatting
+                return;
+            }
+
             // perform lookup in JobMap
             // then respond with status returned
         } else if (method_ == HttpMethod::POST){
@@ -409,6 +415,51 @@ int http_handler::parse_number(){
     }
     
     return fib;
+}
+
+int http_handler::parse_id(){
+    char bad_format_msg[] = "HTTP/1.1 400 Bad Request\r\nConnection: close\r\nContent-Length: 0\r\n\r\n";
+    const char target[] = "/jobs/";
+
+    // buffer + 4 should be the beginning of /jobs/
+    // GET /jobs/(id)
+    // 0123456789
+    bool correct_format = memcmp((buffer + 4), target, 5);
+
+    if (!correct_format){
+        send(new_fd_, bad_format_msg, strlen(bad_format_msg), 0);
+        close(new_fd_);
+        new_fd_ = -1;
+        return -1;
+    }
+
+    int i {10};     // first character after /jobs/
+    unsigned int id {};
+
+    // if the first character isn't a number
+    if ( !(buffer[i] >= '0' && buffer[i] <= '9')){
+        send(new_fd_, bad_format_msg, strlen(bad_format_msg), 0);
+        close(new_fd_);
+        new_fd_ = -1;
+        return -1;
+    }
+
+    for (; buffer[i] >= '0' && buffer[i] <= '9'; ++i){
+        id = id * 10 + (buffer[i] - '0');
+    }
+
+    // if the character after the id is not a space (bad formatting)
+    // or if the index is past 19 (over 9 digits of an ID, clearly incorrect and risks integer overflow soon after)
+    // if the server creates over 999 million jobs then i'll have to update to a long int
+    if (buffer[i] != ' ' || i > 18){
+        send(new_fd_, bad_format_msg, strlen(bad_format_msg), 0);
+        close(new_fd_);
+        new_fd_ = -1;
+        return -1;
+    }
+
+    return id;
+
 }
 
 void http_handler::reset_buffer(){
