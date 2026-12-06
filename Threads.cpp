@@ -285,18 +285,12 @@ bool http_handler::get_all_bytes(){
 bool http_handler::header_read(){
 
 
-    // TODO: set socket recv timeout options and make sure a full buffer with no \r\n
-        // gets returned an error response
     
     // we must check the number of bytes read by recv to ensure the connection is not
         // closed or that there is no error returned
         // log errors with strerror and ensure to close all fds that we aren't going
         // to use anymore
     
-    // the timeout option is needed so that when keep_running is turned false that
-        // threads are not stuck waiting on a recv() call
-        // on specific errors go back to the main operator() function to check keep_running
-
     const char* header_end = "\r\n";
     char bad_format_msg[] = "HTTP/1.1 400 Bad Request\r\nConnection: close\r\nContent-Length: 0\r\n\r\n";
 

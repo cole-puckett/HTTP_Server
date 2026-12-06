@@ -15,10 +15,6 @@
 #include <vector>
 #include <functional>
 
-// TODO: handle receiving loop (parse http requests) for http_handlers and push real jobs onto the queue
-// TODO: handle GET requests and make the JobMap thread-safe for http_handlers to read and job_handlers to write
-// then, handle job handling
-
 using std::println;
 
 int main() {
