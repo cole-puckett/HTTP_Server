@@ -13,7 +13,7 @@ function init(args)
 end
 
 request = function()
-    local rand_id = math.random(1, 1000000)
+    local rand_id = math.random(1, 46)
 
     local body = string.format('{"id": %d}', rand_id)
     local headers = { ["Content-Type"] = "application/json" }
