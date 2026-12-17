@@ -16,7 +16,9 @@
 #include <cerrno>
 #include <print>
 #include <unistd.h>
+#include <cassert>
 #include <string>
+#include <unordered_map>
 
 masterThread::masterThread() {
     hints.ai_family = AF_INET6;
@@ -46,22 +48,12 @@ void masterThread::get_addrinfo(){
 void masterThread::setup(){
     for (struct addrinfo *ptr {results}; ptr != nullptr; ptr = ptr->ai_next) {
         
-        if (setup_socket(ptr)) {
-
-            if (set_socket_options(ptr)){
-                
-                if (setup_bind(ptr)){
-                    
-                    if (setup_listen(1024)){
-                        return;
-                    }
-                }
-            }
+        if (setup_socket(ptr) && set_socket_options(ptr) && setup_bind(ptr) && setup_listen(1024)){
+            return;
         }
     }
 
     throw std::runtime_error("Could not setup socket connection");
-    return;
 }
 
 bool masterThread::setup_socket(struct addrinfo *ptr) {
@@ -199,7 +191,39 @@ void http_handler::receive_loop(JobQueue &jobs, JobMap& job_map, std::atomic<boo
             }
 
             // perform lookup in JobMap
+            const JobInfo job = job_map.find(lookup_id);
+
+            if (job.status == JobStatus::PENDING){
+                // result is stil pending
+                std::string response {"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: "};
+                response.reserve(response.size() + 50);   // arbitrary number big enough to fit the rest of the response without more allocations
+
+                // create response body
+                std::string body = "{\"id\": " + std::to_string(job.id) + ", \"n\": " + 
+                std::to_string(job.fib) + ", \"status\": \"pending\", \"result\": 0}";
+
+                // .append() is faster than concatentation and requires no new object allocations
+                // better to .append() twice rather than prepend the content-length to the body with +
+                response.append(std::to_string(body.size()) + "\r\n\r\n");
+                response.append(body);
+
+                send(new_fd_, response.data(), response.size(), 0);
+            
+            } else {    // job is finished
+                std::string response {"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: "};
+                response.reserve(response.size() + 50);   // arbitrary number big enough to fit the rest of the response without more allocations
+
+                std::string body = "{\"id\": " + std::to_string(job.id) + ", \"n\": " + std::to_string(job.fib) + 
+                ", \"status\": \"finished\", \"result\": " + std::to_string(job.result) + "}";
+
+                response.append(std::to_string(body.size()) + "\r\n\r\n");
+                response.append(body);
+
+                send(new_fd_, response.data(), response.size(), 0);
+            }
+
             // then respond with status returned
+            
         } else if (method_ == HttpMethod::POST){
             Job job {parse_number()};   // parse http request and construct job with returned fibonacci number
             int id = job.get_id();     // grab assigned id
@@ -210,8 +234,8 @@ void http_handler::receive_loop(JobQueue &jobs, JobMap& job_map, std::atomic<boo
             
             std::string body = "{\"id\": " + std::to_string(id) + '}';     // build response body
             
-            std::string append = std::to_string(body.size()) + "\r\n\r\n" + body;   // get response body content-length
-            msg.append(append);     // append to the response
+            msg.append(std::to_string(body.size()) + "\r\n\r\n");
+            msg.append(body);     // append to the response
 
             send(new_fd_, msg.data(), msg.size(), 0);     // respond
             
@@ -489,14 +513,50 @@ void http_handler::clear(){
 }
 
 void task_handler::operator()(JobQueue &jobs, JobMap& job_map, std::atomic<bool>& keep_running){
-    Job job = std::move(jobs.pop());
+    
+    // no need to worry about waiting for a job to come in or acquiring a lock, JobQueue abstracts it away
 
+    while (keep_running){
+        Job temp = jobs.pop();    // move semantics / copy elision
+    
+        // grab id and fibonacci number before losing ownership of the object
 
-    // push job id and status onto jobMap
+        int id {temp.get_id()}, fibonacci {temp.get_fib()};
 
-    // work job
+        // push job id and job onto jobMap
+        job_map.push(std::move(temp));
+    
+        // work job
 
-    // update status to finished
+        int result = calculate_fibonacci(fibonacci);
+    
+        // update status to finished
+        job_map.update(id, result);    // update the job map with the result
+    }
+}
+
+int task_handler::calculate_fibonacci(int fib){
+    
+    // fib(0) = 0, fib(1) = 1, fib(2) = 1, fib(3) = 2, fib(4) = 3, fib(5) = 5, etc
+
+    if (fib == 0){
+        return 0;
+    } else if (fib == 1){
+        return 1;
+    }
+
+    int previous {1};
+    int second_prev {};
+    int result {};
+
+    // iterative because recursion is slow
+    for (int i{1}; i < fib; ++i){
+        result = previous + second_prev;
+        second_prev = previous;
+        previous = result;
+    }
+    
+    return result;
 }
 
 void ConnectionQueue::push(int fd){
@@ -524,7 +584,7 @@ void JobQueue::push(Job &&job) {
     job_cv.notify_one();
 }
 
-Job JobQueue::pop(){
+Job JobQueue::pop(){    // relies on move semantics / copy elision
     std::unique_lock lock {job_mutex};
     job_cv.wait(lock, [&]() { return !jobs.empty(); });
     
@@ -534,4 +594,44 @@ Job JobQueue::pop(){
     return job;
 }
 
-std::atomic<int> Job::next_id_ {};
+void JobMap::push(Job&& job){
+    std::scoped_lock lock {map_mutex};
+    map.try_emplace(job.get_id(), std::move(job));
+}
+
+JobInfo JobMap::find(int id){
+    
+    std::scoped_lock lock {map_mutex};
+    
+    auto job = map.find(id);
+    assert(job != map.end());   // every id should theoretically exist, allowing us to compile this line away
+
+    return job->second;
+}
+
+void JobMap::update(int id, int result){
+
+    std::scoped_lock<std::mutex> lock {map_mutex};
+    auto job = map.find(id);
+    assert(job != map.end());
+    
+    job->second.finish(result);
+}
+
+JobInfo & JobInfo::operator=(const Job& rhs){
+    
+    this->id = rhs.get_id();
+    this->fib = rhs.get_fib();
+    this->status = rhs.get_status();
+    this->result = rhs.get_result();
+
+    return *this;
+}
+
+JobInfo::JobInfo(const Job& rhs){
+
+    this->id = rhs.get_id();
+    this->fib = rhs.get_fib();
+    this->status = rhs.get_status();
+    this->result = rhs.get_result();
+}

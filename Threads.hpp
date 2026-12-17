@@ -9,17 +9,16 @@
 #include <netinet/in.h>
 #include <queue>
 #include <unordered_map>
-#include <string>
 #include <mutex>
 #include <atomic>
 
-enum JobStatus {PENDING, FINISHED};
+enum class JobStatus {PENDING, FINISHED};
 
 class Job {
 private:
     int id_;
     int fibonacci_;
-    static std::atomic<int> next_id_;
+    inline static std::atomic<int> next_id_ {};
     JobStatus status_;
     int result_;
 
@@ -27,24 +26,36 @@ public:
     // define move constructor and other operations
     Job() = delete;
     Job(int fib) : id_{next_id_.fetch_add(1)}, fibonacci_{fib},
-    status_{PENDING}, result_{-1} {}     // construct with given fibonacci number
+    status_{JobStatus::PENDING}, result_{-1} {}     // construct with given fibonacci number
 
     Job(Job && rhs) = default;
     Job(const Job & rhs) = delete;
     Job & operator=(Job && rhs) = default;
     int get_id() const { return id_; }
+    int get_fib() const { return fibonacci_; }
     JobStatus get_status() const { return status_; }
+    int get_result() const { return result_; }
+    void finish(int res) {result_ = res; status_ = JobStatus::FINISHED; }
+};
 
+struct JobInfo {
+    int id;
+    int fib;
+    JobStatus status;
+    int result;
+
+    JobInfo & operator=(const Job& rhs);    // copy assignment from a Job
+    JobInfo(const Job& rhs);                // copy construction from a Job
 };
 
 class JobMap {
 private:
     std::unordered_map<int, Job> map;
     std::mutex map_mutex;
-    std::condition_variable map_cv;
 public:
     void push(Job&& job);
-    int lookup(int id);
+    JobInfo find(int id);
+    void update(int id, int result);
 };
 
 
@@ -123,6 +134,9 @@ public:
 class task_handler {
 public:
     void operator()(JobQueue &jobs, JobMap& job_map, std::atomic<bool>& keep_running);
+
+private:
+    int calculate_fibonacci(int fib);
 };
 
 #endif
