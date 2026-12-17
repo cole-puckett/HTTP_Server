@@ -33,7 +33,7 @@ Open work only. Settled design decisions live in design.md
 ### Error messages and avoiding copies
 
 - [ ] move error const char [] arrays to an unnamed namesapce with constexpr string_view's to avoid O(n) strlen()
-- [ ] figure out wrapping send(), close(), new_fd = -1, and return false
+- [ ] figure out wrapping error returns - send(), close(), new_fd = -1, and return false
 
 ### header_read
 
@@ -51,14 +51,14 @@ Open work only. Settled design decisions live in design.md
 
 - [x] Distinguish GET vs POST; pull `n` from POST body / job id from GET path
 - [x] reset all request-related variables upon getting a new file descriptor from the queue with clear() method
-- [ ] implement JobMap methods for reading and writing to the map thread-safe
-- [ ] handle returning an enum to avoid string copies and send GET request response
-- [ ] fix request responses for "id" or "n" and what value comes out of the job map lookup
+- [x] implement JobMap methods for reading and writing to the map thread-safe
+- [x] return a reference to a job because we need to return all fields 
+- [x] fix request responses for "id" or "n" and what value comes out of the job map lookup
 - [x] POST path: parse → assign job → respond `201 {"id": X}` → push Job → mark pending in JobMap
-- [ ] GET path: parse job id → lookup JobMap → respond `200 {"id","status","result"}` (no push to JobQueue)
+- [x] GET path: parse job id → lookup JobMap → respond `200 {"id","status","result"}` (no push to JobQueue)
 - [x] implement parse_id() to get the job id from the GET request url
 - [x] Keep-alive: loop on same fd until connection closed, then pop next fd
-- [ ] Finish incomplete `send(...)` / Job construction / `jobs.push` in `receive_loop`
+- [x] Finish incomplete `send(...)` / Job construction / `jobs.push` in `receive_loop`
 - [ ] `sendall() wrapper`
 
 ### Socket / shutdown plumbing (tied to recv loop)
@@ -68,10 +68,30 @@ Open work only. Settled design decisions live in design.md
 
 ## task_handler
 
-- [ ] Write job id + pending status into JobMap when work starts
-- [ ] Compute fibonacci for the job
-- [ ] Update JobMap to finished (with result)
+- [x] Write job id + pending status into JobMap when work starts
+- [x] Compute fibonacci for the job
+- [x] Update JobMap to finished (with result)
+- [x] replace .find() with some sort of get_job() function that returns some struct JobInfo while keeping the lock during the gathering of this data. after find() right now i attempt to modify the job reference or refer back to it later when it could be modified
+- [x] create a .update() function to modify the map location while the lock is still held
 
 ### Optional additions
 
 - [ ] reject GET requests with a body
+
+
+## Final Features
+
+### Shutdown
+
+- [ ] handle shutdown with sigaction
+- [ ] Allow the ConnectionQueue and JobQueue pop() methods to return/wakeup
+- [ ] Be able to return from an accept() call
+
+### POST Timing
+
+- [ ] return 201 created AFTER the job_map insertion
+
+### Measurements
+
+- [ ] wrk numbers
+- [ ] Python script to POST and then poll with GET
