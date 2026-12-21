@@ -17,8 +17,11 @@
 #include <print>
 #include <unistd.h>
 #include <cassert>
+#include <cstddef>
 #include <string>
+#include <string_view>
 #include <unordered_map>
+#include <optional>
 
 masterThread::masterThread() {
     hints.ai_family = AF_INET6;
@@ -97,10 +100,17 @@ bool masterThread::setup_bind(struct addrinfo *ptr){
 }
 
 bool masterThread::setup_listen(int queue_size){
+    
+    struct timeval tv;
+    tv.tv_sec = 3;
+    tv.tv_usec = 0;
+    
     if (listen(sock_fd_, queue_size) != -1) {
-        return true;
+        if (setsockopt(sock_fd_, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv)) != -1){
+            return true;
+        }        
     }
-
+    
     std::println(stderr, "Failed to listen: {}", static_cast<std::string>(std::strerror(errno)));
     close(sock_fd_);
     sock_fd_ = -1;
@@ -124,7 +134,14 @@ int masterThread::accept_fd(){
         return -1;
     };
 
+    
     if (new_fd == -1) {
+        
+        // if it is a regular timeout or the signal for shutdown
+        if (errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR){
+            return -1;
+        }
+
         std::println(stderr, "Failed to accept: {}", static_cast<std::string>(std::strerror(errno)));
         return -1;
     } else if (setsockopt(new_fd, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv)) == -1) {
@@ -143,10 +160,15 @@ void http_handler::operator()(JobQueue& jobs, ConnectionQueue& connections, JobM
         // successfully parse GET vs POST and pull the number 'n' out of the requests
         // handle reading more or less than the amount we wanted in the buffer
 
-    while (keep_running){
-        new_fd_ = connections.pop();
+    while (keep_running.load(std::memory_order_relaxed)){
+        new_fd_ = connections.pop(keep_running);
+
+        if (new_fd_ == -1){
+            return;     // shutdown signal, connections.pop() returned -1
+        }
+
         receive_loop(jobs, job_map,keep_running);
-        clear();    // will clear/reset class HTTP request-related variables
+        clear();    // will clear/reset class HTTP request-related variables upon error or connection close
     }
 }
 
@@ -173,7 +195,7 @@ void http_handler::receive_loop(JobQueue &jobs, JobMap& job_map, std::atomic<boo
         5. repeat until forced to go back
     */
 
-    while (keep_running){
+    while (keep_running.load(std::memory_order_relaxed)){
     
         // will set body_start_ to be the first byte after the headers / first byte of the request body
         
@@ -516,22 +538,15 @@ void task_handler::operator()(JobQueue &jobs, JobMap& job_map, std::atomic<bool>
     
     // no need to worry about waiting for a job to come in or acquiring a lock, JobQueue abstracts it away
 
-    while (keep_running){
-        Job temp = jobs.pop();    // move semantics / copy elision
-    
-        // grab id and fibonacci number before losing ownership of the object
-
-        int id {temp.get_id()}, fibonacci {temp.get_fib()};
-
-        // push job id and job onto jobMap
-        job_map.push(std::move(temp));
+    // utilizes move semantics / copy elision
+    // will evalute to false if std::nullopt is returned by pop()
+    while (auto task = jobs.pop(keep_running)){
     
         // work job
-
-        int result = calculate_fibonacci(fibonacci);
+        int result = calculate_fibonacci(task->fib);
     
         // update status to finished
-        job_map.update(id, result);    // update the job map with the result
+        job_map.update(task->id, result);    // update the job map with the result
     }
 }
 
@@ -567,32 +582,74 @@ void ConnectionQueue::push(int fd){
     fd_cv.notify_one(); 
 }
 
-int ConnectionQueue::pop() {
+int ConnectionQueue::pop(std::atomic<bool>& keep_running) {
+    
     std::unique_lock<std::mutex> lock {fd_mutex};
-    fd_cv.wait(lock, [&]() { return !fds.empty(); });
+    fd_cv.wait(lock, [&]() {
+        return !fds.empty() || !keep_running.load(std::memory_order_relaxed);
+    });
+
+    // return -1 if shutdown has been signaled
+    if (!keep_running.load(std::memory_order_relaxed)){
+        return -1;
+    }
+
     int fd = fds.front();
     fds.pop();
     lock.unlock();
     return fd;
 }
 
-void JobQueue::push(Job &&job) {
+void ConnectionQueue::shutdown(){
+    
+    // acquire mutex to ensure no workers have it
+    // if a worker was in the middle of going to sleep while the stop flag was changing,
+    //  a plain notify_all() would miss it
+
+    {
+        std::scoped_lock<std::mutex> lock {fd_mutex};
+    }
+    fd_cv.notify_all();
+}
+
+void JobQueue::push(TaskItem task) {
     {
         std::scoped_lock lock {job_mutex};
-        jobs.push(std::move(job));
+        jobs.push(std::move(task));
     }
     job_cv.notify_one();
 }
 
-Job JobQueue::pop(){    // relies on move semantics / copy elision
+std::optional<TaskItem> JobQueue::pop(std::atomic<bool>& keep_running){    // relies on move semantics / copy elision
     std::unique_lock lock {job_mutex};
-    job_cv.wait(lock, [&]() { return !jobs.empty(); });
+    job_cv.wait(lock, [&]() {
+        return !jobs.empty() || !keep_running.load(std::memory_order_relaxed);
+    });
+
+    // return nullopt if it is time for shutdown
+    if (!keep_running.load(std::memory_order_relaxed)){
+        return std::nullopt;
+    }
     
-    Job job = std::move(jobs.front());
+    std::optional<TaskItem> task = std::move(jobs.front());
     jobs.pop();
     lock.unlock();
-    return job;
+    return task;
 }
+
+
+void JobQueue::shutdown(){
+    
+    // acquire mutex to ensure no workers have it
+    // if a worker was in the middle of going to sleep while the stop flag was changing,
+    //  a plain notify_all() would miss it
+    
+    {
+        std::scoped_lock<std::mutex> lock {job_mutex};
+    }
+    job_cv.notify_all();
+}
+
 
 void JobMap::push(Job&& job){
     std::scoped_lock lock {map_mutex};
