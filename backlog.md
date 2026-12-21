@@ -32,8 +32,8 @@ Open work only. Settled design decisions live in design.md
 
 ### Error messages and avoiding copies
 
-- [ ] move error const char [] arrays to an unnamed namesapce with constexpr string_view's to avoid O(n) strlen()
-- [ ] figure out wrapping error returns - send(), close(), new_fd = -1, and return false
+- [x] move error const char [] arrays to an unnamed namesapce with constexpr string_view's to avoid O(n) strlen()
+- [x] figure out wrapping error returns - send(), close(), new_fd = -1, and return false
 
 ### header_read
 
@@ -59,7 +59,7 @@ Open work only. Settled design decisions live in design.md
 - [x] implement parse_id() to get the job id from the GET request url
 - [x] Keep-alive: loop on same fd until connection closed, then pop next fd
 - [x] Finish incomplete `send(...)` / Job construction / `jobs.push` in `receive_loop`
-- [ ] `sendall() wrapper`
+- [x] `sendall() wrapper`
 
 ### Socket / shutdown plumbing (tied to recv loop)
 
@@ -78,20 +78,28 @@ Open work only. Settled design decisions live in design.md
 
 - [ ] reject GET requests with a body
 
-
 ## Final Features
+
+- [x] error handling in parse_number()/ receive_loop
+- [x] make all send()'s use send_all() wrapper and make error messages constexpr std::string_view's
 
 ### Shutdown
 
-- [ ] handle shutdown with sigaction
-- [ ] Allow the ConnectionQueue and JobQueue pop() methods to return/wakeup
-- [ ] Be able to return from an accept() call
+- [x] handle shutdown with sigaction
+- [x] Allow the ConnectionQueue and JobQueue pop() methods to return/wakeup
+- [x] Be able to return from an accept() call - put timeout on listening socket
+- [x] shutdown() wrapper for ConnectionQueue and JobQueue by acquiring mutexes and then calling notify_all()
 
 ### POST Timing
 
-- [ ] return 201 created AFTER the job_map insertion
+- [x] return 201 created AFTER the job_map insertion
+- [x] return 404 on a GET for a nonvalid job ID instead of assertion
+- [x] write job into job_map immediately in POST path
+- [x] rewrite jobqueue to hold TaskItems and rewrite std::optional return for conditional variable predicate
+- [x] have task_handler pull TaskItem off queue, calculate, and update() the map in the same way it already does
 
 ### Measurements
 
+- [x] Compiler optimization flags and compiler warnings
 - [ ] wrk numbers
 - [ ] Python script to POST and then poll with GET

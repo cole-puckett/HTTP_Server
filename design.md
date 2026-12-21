@@ -42,7 +42,7 @@ Error handling and failed system calls will need to be built into the thread cla
 - 2026-10-28: `SO_RCVTIMEO` in seconds (not ms) so handlers wake for shutdown and idle wrk keep-alives aren't dropped. On timeout `EAGAINEWOULDBLOCK`), peer close `recv` 0), or real `recv` error: `close` the fd (no leaks), then pop the next from ConnectionQueue. Buffer full with no `\r\n\r\n` → error response and close.
 - 2026-10-28: Header end is the 4-byte sequence `"\r\n\r\n"`. Scan the full accumulated buffer (or back up a few bytes) so a terminator split across `recv`s isn't missed. Enough bytes after `\r` but not `\n` → `400` and close; not enough bytes yet → need more data, not an error.
 - 2026-10-28: curl for testing, simple command that reuses same TCP socket:  
-curl -X POST http://localhost:8080 -d "hello" --next -X POST http://localhost:8080 -d "goodbye"
+curl -X POST http://localhost:8080 -d "{"n": 31}"
 - 2026-11-15: static std::atomic Job class member for assigning id's uses thread-safe fetch_add(1) for constructing Jobs. Job's stay move-only just for consistency and it being idiomatic, no real performance benefit with only two int's to track
 - 2026-11-15: just filter the number from the request body for v1, v2 may include real JSON parsing. we can expect uniform requests
 - 2026-11-15: individual helper methods send() the error response and close() the fd before returning an error response so that the main receive_loop() and get_all_bytes() can typically just return to get another fd from the queue
