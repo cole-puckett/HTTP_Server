@@ -9,10 +9,12 @@
 #include <netinet/in.h>
 #include <queue>
 #include <unordered_map>
+#include <string_view>
 #include <mutex>
 #include <atomic>
+#include <optional>
 
-enum class JobStatus {PENDING, FINISHED};
+enum class JobStatus {PENDING, FINISHED, INVALID};
 
 class Job {
 private:
@@ -25,7 +27,7 @@ private:
 public:
     // define move constructor and other operations
     Job() = delete;
-    Job(int fib) : id_{next_id_.fetch_add(1)}, fibonacci_{fib},
+    Job(int fibonacci) : id_{next_id_.fetch_add(1)}, fibonacci_{fibonacci},
     status_{JobStatus::PENDING}, result_{-1} {}     // construct with given fibonacci number
 
     Job(Job && rhs) = default;
@@ -46,6 +48,12 @@ struct JobInfo {
 
     JobInfo & operator=(const Job& rhs);    // copy assignment from a Job
     JobInfo(const Job& rhs);                // copy construction from a Job
+    JobInfo(JobStatus error) : id{-1}, fib{-1}, status{error}, result{-1} {}      // error value constructor for an invalid job ID
+};
+
+struct TaskItem {
+    int id;
+    int fib;
 };
 
 class JobMap {
@@ -67,27 +75,29 @@ private:
 public:
     // ConnectionQueue();
     void push(int fd);
-    int pop();
+    int pop(std::atomic<bool>& keep_running);
+    void shutdown();
     // ~ConnectionQueue();
 };
 
 
 class JobQueue {
 private:
-    std::queue<Job> jobs;
+    std::queue<TaskItem> jobs;
     std::mutex job_mutex;
     std::condition_variable job_cv;
 public:
     // JobQueue();
-    void push(Job &&job);
-    Job pop();  // move semantics / copy elision
+    void push(TaskItem task);
+    std::optional<TaskItem> pop(std::atomic<bool>& keep_running);  // move semantics / copy elision
+    void shutdown();
     // ~JobQueue();
 };
 
 enum class HttpMethod {GET, POST, INVALID};
 
 class http_handler {
-    private:
+private:
     static constexpr short max_length_ {1024};
     int new_fd_ {};
     int recv_bytes_ {};
@@ -99,8 +109,10 @@ class http_handler {
     bool header_read();     // are all the headers of the request read?
     bool get_length_and_method();
     bool get_all_bytes();   // read into the buffer and set the first character of the body of the request
-    int parse_number();    // return fibonacci number from a POST request
+    int parse_fibonacci();    // return fibonacci number from a POST request
     int parse_id();        // parse the id from a GET request
+    bool send_all(std::string_view response);        // send() wrapper to remedy partial send()'s
+    void respond_and_close(std::string_view response);      // for sending error responses and closing the socket / handling cleanup
     void reset_buffer();    // reset character buffer and per-request class data members
     void clear();           // clear/reset HTTP request-related variables, helps upon error returns and getting a new fd
 
@@ -125,7 +137,7 @@ public:
     void setup();
     int accept_fd();
     bool setup_socket(struct addrinfo *ptr);
-    bool set_socket_options(struct addrinfo *ptr);
+    bool set_socket_options();
     bool setup_bind(struct addrinfo *ptr);
     bool setup_listen(int queue_size = 1024);
     int get_sockfd() {return sock_fd_; }

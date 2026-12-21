@@ -23,6 +23,12 @@
 #include <unordered_map>
 #include <optional>
 
+namespace errors {
+    constexpr std::string_view not_found {"HTTP/1.1 404 Not Found\r\nContent-Type: application/json\r\nConnection: keep-alive\r\nContent-Length: 25\r\n\r\n{\"error\": \"ID not found\"}"};
+    constexpr std::string_view bad_request_format {"HTTP/1.1 400 Bad Request\r\nConnection: close\r\nContent-Length: 0\r\n\r\n"};
+    constexpr std::string_view unallowed_method {"HTTP/1.1 405 Method Not Allowed\r\nAllow: GET, POST\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"};
+} // namespace errors
+
 masterThread::masterThread() {
     hints.ai_family = AF_INET6;
     hints.ai_socktype = SOCK_STREAM;
@@ -51,7 +57,7 @@ void masterThread::get_addrinfo(){
 void masterThread::setup(){
     for (struct addrinfo *ptr {results}; ptr != nullptr; ptr = ptr->ai_next) {
         
-        if (setup_socket(ptr) && set_socket_options(ptr) && setup_bind(ptr) && setup_listen(1024)){
+        if (setup_socket(ptr) && set_socket_options() && setup_bind(ptr) && setup_listen(1024)){
             return;
         }
     }
@@ -68,7 +74,7 @@ bool masterThread::setup_socket(struct addrinfo *ptr) {
     return true;
 }
 
-bool masterThread::set_socket_options(struct addrinfo *ptr){
+bool masterThread::set_socket_options(){
     int off {};
     int yes {1};
 
@@ -229,9 +235,11 @@ void http_handler::receive_loop(JobQueue &jobs, JobMap& job_map, std::atomic<boo
                 response.append(std::to_string(body.size()) + "\r\n\r\n");
                 response.append(body);
 
-                send(new_fd_, response.data(), response.size(), 0);
+                if (!send_all(response)){
+                    return;
+                }
             
-            } else {    // job is finished
+            } else if (job.status == JobStatus::FINISHED){    // job is finished
                 std::string response {"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: "};
                 response.reserve(response.size() + 50);   // arbitrary number big enough to fit the rest of the response without more allocations
 
@@ -241,15 +249,30 @@ void http_handler::receive_loop(JobQueue &jobs, JobMap& job_map, std::atomic<boo
                 response.append(std::to_string(body.size()) + "\r\n\r\n");
                 response.append(body);
 
-                send(new_fd_, response.data(), response.size(), 0);
-            }
+                if (!send_all(response)){
+                    return;
+                }
 
-            // then respond with status returned
+            } else {
+                // JobStatus is INVALID, ID not found
+                if (!send_all(errors::not_found)){
+                    return;
+                }
+            }
             
         } else if (method_ == HttpMethod::POST){
-            Job job {parse_number()};   // parse http request and construct job with returned fibonacci number
-            int id = job.get_id();     // grab assigned id
-            jobs.push(std::move(job));      // push job onto jobs queue
+            int fib = parse_fibonacci();       // parse fibonacci number into a temporary value incase of error, instead of constructing Job directly with parse_number()
+            
+            if (fib == -1){
+                return;
+            }
+            
+            Job job {fib};   // construct job with fibonacci number
+            int id {job.get_id()};     // grab assigned id
+            
+            job_map.push(std::move(job));   // push it onto the job map before responding object created so it does exist
+
+            jobs.push(TaskItem{id, fib});      // push the task onto the job queue with copy elision of a temporary item
 
             std::string msg {"HTTP/1.1 201 Created\r\nContent-Type: application/json\r\nConnection: keep-alive\r\nContent-Length: "};
             msg.reserve(msg.size() + 25);   // arbitrary number big enough to fit the rest of the response without more allocations
@@ -259,7 +282,9 @@ void http_handler::receive_loop(JobQueue &jobs, JobMap& job_map, std::atomic<boo
             msg.append(std::to_string(body.size()) + "\r\n\r\n");
             msg.append(body);     // append to the response
 
-            send(new_fd_, msg.data(), msg.size(), 0);     // respond
+            if (!send_all(msg)){
+                return;
+            }
             
         }
 
@@ -295,6 +320,7 @@ bool http_handler::get_all_bytes(){
         if (new_bytes <= 0){
             // connection closed or error or timeout, return and get a new fd
             close(new_fd_);
+            new_fd_ = -1;
             return false;
         }
         
@@ -319,6 +345,7 @@ bool http_handler::get_all_bytes(){
         if (new_bytes <= 0){
             // connection closed or error or timeout, return and get a new fd
             close(new_fd_);
+            new_fd_ = -1;
             return false;
         }
 
@@ -337,20 +364,18 @@ bool http_handler::header_read(){
         // log errors with strerror and ensure to close all fds that we aren't going
         // to use anymore
     
-    const char* header_end = "\r\n";
-    char bad_format_msg[] = "HTTP/1.1 400 Bad Request\r\nConnection: close\r\nContent-Length: 0\r\n\r\n";
+    constexpr std::string_view header_end = "\r\n";
 
     for (int i{}; i < recv_bytes_ - 3; ++i){    // - 3 to make sure there's enough space in the buffer for \r\n\r\n
         if (buffer[i] == '\r'){
             if (buffer[i + 1] != '\n'){
                 // bad request format, \r was not followed by \n
-                send(new_fd_, bad_format_msg, strlen(bad_format_msg), 0);
-                close(new_fd_);
-                new_fd_ = -1;
+                respond_and_close(errors::bad_request_format);
+
                 return false;
 
             } else {
-                if (memcmp((buffer + i + 2), header_end, 2) == 0){
+                if (memcmp((buffer + i + 2), header_end.data(), header_end.size()) == 0){
                     body_start_ = i + 4;
                     return true;
                 }
@@ -359,9 +384,7 @@ bool http_handler::header_read(){
     }
 
     if (recv_bytes_ == max_length_){
-        send(new_fd_, bad_format_msg, strlen(bad_format_msg), 0);
-        close(new_fd_);
-        new_fd_ = -1;   
+        respond_and_close(errors::bad_request_format);        
     }
 
     return false;
@@ -369,14 +392,11 @@ bool http_handler::header_read(){
 
 bool http_handler::get_length_and_method(){
 
-    const char* post = "POST";
-    const char* get = "GET";
+    constexpr std::string_view post = "POST";
+    constexpr std::string_view get = "GET";
 
-    char unallowed_method_msg[] = "HTTP/1.1 405 Method Not Allowed\r\nAllow: GET, POST\r\nContent-Length: 0\r\nConnection: close\r\n\r\n";
-    char bad_format_msg[] = "HTTP/1.1 400 Bad Request\r\nConnection: close\r\nContent-Length: 0\r\n\r\n";
-
-    bool get_request = memcmp(buffer, get, 3) == 0;
-    bool post_request = memcmp(buffer, post, 4) == 0;
+    bool get_request = memcmp(buffer, get.data(), get.size()) == 0;
+    bool post_request = memcmp(buffer, post.data(), post.size()) == 0;
 
     if (get_request){
         method_ = HttpMethod::GET;
@@ -386,21 +406,19 @@ bool http_handler::get_length_and_method(){
         method_ = HttpMethod::POST;
     } else {
         method_ = HttpMethod::INVALID;
-        send(new_fd_, unallowed_method_msg, strlen(unallowed_method_msg), 0);
-        close(new_fd_);
-        new_fd_ = -1;
+        respond_and_close(errors::unallowed_method);
         return false;
     }
 
     bool found {false};
-    const char* header = "Content-Length:";
-    int size = strlen(header);
+    constexpr std::string_view header = "Content-Length:";
+    int header_size = header.size();
     int i {};
 
-    for (; i < recv_bytes_ - size; ++i){
+    for (; i < recv_bytes_ - header_size; ++i){
         if (buffer[i] == 'C'){
             
-            found = memcmp((buffer + i), header, size) == 0;
+            found = memcmp((buffer + i), header.data(), header_size) == 0;
 
             if (found) {
                 break;
@@ -413,7 +431,7 @@ bool http_handler::get_length_and_method(){
 
     if (found){
         
-        i += strlen(header);    // jump past "Content-Length:"
+        i += header_size;    // jump past "Content-Length:"
         
         while (buffer[i] == ' '){
             i++;    // skip any whitespace
@@ -426,24 +444,20 @@ bool http_handler::get_length_and_method(){
 
         // ensure the content_length in request is not huge and would go past our buffer limits
         if (body_start_ + content_length_ > max_length_){
-            send(new_fd_, bad_format_msg, strlen(bad_format_msg), 0);
-            close(new_fd_);
-            new_fd_ = -1;
+            respond_and_close(errors::bad_request_format);
             return false;
         }    
 
         return true;
 
     } else {
-        send(new_fd_, bad_format_msg, strlen(bad_format_msg), 0);
-        close(new_fd_);
-        new_fd_ = -1;
+        respond_and_close(errors::bad_request_format);
         return false;
     }
 
 }
 
-int http_handler::parse_number(){
+int http_handler::parse_fibonacci(){
     
     // Example:
     // content-length: 4
@@ -462,33 +476,37 @@ int http_handler::parse_number(){
         
     }
     
+    if (fib == 0){
+        respond_and_close(errors::bad_request_format);
+        return -1;
+    }
+
     return fib;
 }
 
 int http_handler::parse_id(){
-    char bad_format_msg[] = "HTTP/1.1 400 Bad Request\r\nConnection: close\r\nContent-Length: 0\r\n\r\n";
-    const char target[] = "/jobs/";
-
+    
     // buffer + 4 should be the beginning of /jobs/
     // GET /jobs/(id)
-    // 0123456789
-    bool correct_format = memcmp((buffer + 4), target, 5);
+    // 01234
+
+    constexpr std::string_view target = "/jobs/";
+    bool correct_format = (memcmp((buffer + 4), target.data(), target.size()) == 0);
 
     if (!correct_format){
-        send(new_fd_, bad_format_msg, strlen(bad_format_msg), 0);
-        close(new_fd_);
-        new_fd_ = -1;
+        respond_and_close(errors::bad_request_format);
         return -1;
     }
 
     int i {10};     // first character after /jobs/
+    // GET /jobs/(id)
+    // 0123456789
+
     unsigned int id {};
 
     // if the first character isn't a number
     if ( !(buffer[i] >= '0' && buffer[i] <= '9')){
-        send(new_fd_, bad_format_msg, strlen(bad_format_msg), 0);
-        close(new_fd_);
-        new_fd_ = -1;
+        respond_and_close(errors::bad_request_format);
         return -1;
     }
 
@@ -500,14 +518,45 @@ int http_handler::parse_id(){
     // or if the index is past 19 (over 9 digits of an ID, clearly incorrect and risks integer overflow soon after)
     // if the server creates over 999 million jobs then i'll have to update to a long int
     if (buffer[i] != ' ' || i > 18){
-        send(new_fd_, bad_format_msg, strlen(bad_format_msg), 0);
-        close(new_fd_);
-        new_fd_ = -1;
+        respond_and_close(errors::bad_request_format);
         return -1;
     }
 
     return id;
 
+}
+
+bool http_handler::send_all(std::string_view response){
+    
+    int length = response.size();
+    int total_sent {}, sent {};
+
+    while (total_sent < length){
+        sent = send(new_fd_, (response.data() + total_sent), response.size() - total_sent, 0);
+
+        if (sent == -1){
+            
+            if (errno != EINTR){
+                close(new_fd_);
+                return false;
+            }
+
+        } else {
+            total_sent += sent;
+        }
+    }
+
+    return true;
+
+}
+
+void http_handler::respond_and_close(std::string_view response){
+    
+    if (send_all(response)){
+        close(new_fd_);
+    }
+
+    new_fd_ = -1;
 }
 
 void http_handler::reset_buffer(){
@@ -661,9 +710,13 @@ JobInfo JobMap::find(int id){
     std::scoped_lock lock {map_mutex};
     
     auto job = map.find(id);
-    assert(job != map.end());   // every id should theoretically exist, allowing us to compile this line away
+    
+    if (job == map.end()){
+        return JobInfo{JobStatus::INVALID};     // ID not found, invalid ID
+    } else {
+        return job->second;     // JobInfo copy constructor utilized here at return
+    }
 
-    return job->second;
 }
 
 void JobMap::update(int id, int result){
