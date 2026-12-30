@@ -41,64 +41,57 @@ int main() {
 
     // gets address info
     master_thread.get_addrinfo();
-    println("Successfully got address info");
 
     // handles socket(), setsockopt(), bind(), listen()
     master_thread.setup();
     short port {8080};
-    println("Successfully setup socket, listening on port {}:\n", port);
-
+    println("[INFO] Listening on [::]:{} (dual-stack IPv4/IPv6)", port);
+    
     short temp_thread_count = std::thread::hardware_concurrency();
-
+    
     if (temp_thread_count == 0){
         temp_thread_count = 8;
     }
-
+    
     const short thread_count = temp_thread_count; 
-
-
-
-    println("Hardware concurrency: {}", thread_count);
-    const short task_threadcount = thread_count / 2;
-    println("task worker threads: {}", task_threadcount);
+    
     const short master_threadcount = 1;
-    println("master thread: {}", master_threadcount);
-    const short http_threadcount = thread_count - task_threadcount - master_threadcount;
-    println("http handling threads: {}", http_threadcount);
-
+    
+    const short http_threadcount = thread_count / 2;
+    
+    const short task_threadcount = thread_count - http_threadcount - master_threadcount;
+    
     // threadpools
-
+    
     std::vector<std::thread> http_threads;
     http_threads.reserve(http_threadcount);
     std::vector<std::thread> task_threads;
     task_threads.reserve(task_threadcount);
-
+    
     // loop to accept a connection to pass onto an http_handler thread
-
+    
     short current_http_threads {}, current_task_threads {};
-
-
+    
+    
     // queues and mutexes
     ConnectionQueue connections;
     JobQueue jobs;
-
+    
     // Hashmap for the jobs being worked, allows them to be looked up
     JobMap job_map;
-
-    println("Launching Threads");
-
+    
     for (int i{}; i < task_threadcount; ++i){
-        task_threads.emplace_back(std::thread {task_handler{}, std::ref(jobs), std::ref(job_map), std::ref(keep_running)});
+        task_threads.emplace_back(task_handler{}, std::ref(jobs), std::ref(job_map), std::ref(keep_running));
         current_task_threads++;
-        println("Task thread #{} launched", current_task_threads);
     }
     
-
+    
     for (int i{}; i < http_threadcount; ++i){
-        http_threads.emplace_back(std::thread{http_handler{}, std::ref(jobs), std::ref(connections), std::ref(job_map), std::ref(keep_running)});
+        http_threads.emplace_back(http_handler{}, std::ref(jobs), std::ref(connections), std::ref(job_map), std::ref(keep_running));
         current_http_threads++;
-        println("HTTP thread #{} launched", current_http_threads);
     }
+    
+    println("[INFO] Thread pools started: {} accept, {} HTTP, {} worker ({} hardware threads)", master_threadcount, current_http_threads, current_task_threads, thread_count);
 
     // unblock SIGINT and SIGTERM from main thread, allows main thread to handle Ctrl + C
         // threadpool threads inherited the signal masking
@@ -115,18 +108,12 @@ int main() {
 
     }
 
-    println();
-    println();
-
-    println("Exiting cleanly, termination caught");
-    println("shutting down connection queue and job queue");
+    println("\n[INFO] Shutdown signal received; draining queues and joining threads...");
     
     connections.shutdown();
     jobs.shutdown();
 
     // join threads before exiting
-
-    println("Joining threads");
 
     for (auto iter {http_threads.begin()}; iter < http_threads.end(); iter++) {
         iter->join();
@@ -137,7 +124,7 @@ int main() {
         iter->join();
     }
 
-    println("Exiting main cleanly");
+    println("[INFO] Server stopped cleanly.");
 
     return 0;
 }
