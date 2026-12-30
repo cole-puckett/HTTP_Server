@@ -415,7 +415,7 @@ bool http_handler::get_length_and_method(){
     int header_size = header.size();
     int i {};
 
-    for (; i < recv_bytes_ - header_size; ++i){
+    for (; i < body_start_ - header_size; ++i){
         if (buffer[i] == 'C'){
             
             found = memcmp((buffer + i), header.data(), header_size) == 0;
@@ -440,6 +440,12 @@ bool http_handler::get_length_and_method(){
         while (buffer[i] >= '0' && buffer[i] <= '9'){   // while it's a numeric character
             content_length_ = content_length_ * 10 + (buffer[i] - '0');
             i++;
+
+            if (content_length_ + body_start_ > max_length_){
+                respond_and_close(errors::bad_request_format);
+                return false;
+            }
+
         }
 
         // ensure the content_length in request is not huge and would go past our buffer limits
@@ -467,16 +473,23 @@ int http_handler::parse_fibonacci(){
     // true amount of bytes in the buffer is 8, so body_start + content_length should =< recv_bytes_
 
     int fib = 0;
+    bool numeric {false};
 
     for (int i{body_start_}; i < body_start_ + content_length_; ++i){
         
         if (buffer[i] >= '0' && buffer[i] <= '9'){
             fib = fib * 10 + (buffer[i] - '0');
+            numeric = true;
+        }
+
+        if (fib > 46){
+            respond_and_close(errors::bad_request_format);
+            return -1;
         }
         
     }
     
-    if (fib == 0){
+    if (fib == 0 && !numeric){      // "numeric" flag allows the user to submit {"n": 0}
         respond_and_close(errors::bad_request_format);
         return -1;
     }
@@ -576,6 +589,11 @@ void http_handler::reset_buffer(){
 }
 
 void http_handler::clear(){
+    
+    if (new_fd_ != -1){
+        close(new_fd_);
+    }
+    
     new_fd_ = -1;
     recv_bytes_ = 0;
     content_length_ = 0;
