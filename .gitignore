@@ -3,3 +3,5 @@ build/
 .clangd
 relwithdebinfo/
 release/
+build-asan
+build-tsan
