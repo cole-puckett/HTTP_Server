@@ -47,8 +47,8 @@ struct JobInfo {
     int result;
 
     JobInfo & operator=(const Job& rhs);    // copy assignment from a Job
-    JobInfo(const Job& rhs);                // copy construction from a Job
-    JobInfo(JobStatus error) : id{-1}, fib{-1}, status{error}, result{-1} {}      // error value constructor for an invalid job ID
+    explicit JobInfo(const Job& rhs);                // copy construction from a Job
+    explicit JobInfo(JobStatus error) : id{-1}, fib{-1}, status{error}, result{-1} {}      // error value constructor for an invalid job ID
 };
 
 struct TaskItem {
@@ -73,11 +73,16 @@ private:
     std::mutex fd_mutex;
     std::condition_variable fd_cv;
 public:
-    // ConnectionQueue();
+    ConnectionQueue() = default;
+    ConnectionQueue(const ConnectionQueue& other) = delete;
+    ConnectionQueue(ConnectionQueue&& other) = delete;
+    ConnectionQueue & operator=(const ConnectionQueue& other) = delete;
+    ConnectionQueue & operator=(ConnectionQueue&& other) = delete;
+    ~ConnectionQueue();
+    
     void push(int fd);
     int pop(std::atomic<bool>& keep_running);
     void shutdown();
-    // ~ConnectionQueue();
 };
 
 
