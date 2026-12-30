@@ -15,7 +15,7 @@ end
 request = function()
     local rand_id = math.random(1, 46)
 
-    local body = string.format('{"id": %d}', rand_id)
+    local body = string.format('{"n": %d}', rand_id)
     local headers = { ["Content-Type"] = "application/json" }
-    return wrk.format("POST", "http://localhost:8080", headers, body)
+    return wrk.format("POST", "/jobs", headers, body)
 end
