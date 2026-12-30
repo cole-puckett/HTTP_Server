@@ -679,6 +679,15 @@ void ConnectionQueue::shutdown(){
     fd_cv.notify_all();
 }
 
+ConnectionQueue::~ConnectionQueue(){
+
+    while (!fds.empty()){
+        int temp_fd = fds.front();
+        close(temp_fd);
+        fds.pop();
+    }
+}
+
 void JobQueue::push(TaskItem task) {
     {
         std::scoped_lock lock {job_mutex};
@@ -732,7 +741,7 @@ JobInfo JobMap::find(int id){
     if (job == map.end()){
         return JobInfo{JobStatus::INVALID};     // ID not found, invalid ID
     } else {
-        return job->second;     // JobInfo copy constructor utilized here at return
+        return JobInfo{job->second};     // JobInfo copy constructor utilized here at return
     }
 
 }
