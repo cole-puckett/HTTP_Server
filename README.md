@@ -191,7 +191,8 @@ Command: `wrk -t<T> -c<C> -d30s --latency -s wrk_post_requests.lua http://127.0.
 | Saturated (`wrk -t4 -c4`) | `0 / 5`               | `5`      | `—`         | `—`         | `—`           |
 
 > *All results are the median of 3 runs (30s each for* `wrk`*) against 127.0.0.1 with Wi-Fi off and power connected*
-<p></p>
+
+<br>
 
 ![HTTP Server Latency Benchmarks](docs/benchmarks.png)
 
