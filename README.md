@@ -1,6 +1,6 @@
 # Multithreaded C++ HTTP/1.1 Server (v1.0)
 
-A multithreaded HTTP/1.1 server and asynchronous job queue built from scratch in C++23 using raw POSIX sockets and the C standard library — no networking or HTTP frameworks.
+A multithreaded HTTP/1.1 server and asynchronous job queue built from scratch in C++23 using raw POSIX sockets and the standard library — no networking or HTTP frameworks.
 
 Every component – socket setup, TCP stream framing, HTTP parsing, thread pools, synchronization, and signal-driven shutdown – was hand-coded to build C++ systems depth and understand what happens beneath high-level web server frameworks.
 
@@ -14,17 +14,17 @@ https://github.com/user-attachments/assets/6df1fa47-50f8-4c4b-a75b-0d57a7ed1297
 
 ## Overview
 
-Upon starting the server, it will launch threads allocated to different tasks (see below) and will listen for incoming socket connections and HTTP requests. When an HTTP POST request submits a number `n`, the server will:
+Upon starting the server, it launches threads allocated to different tasks (see below) and listens for incoming socket connections and HTTP requests. When an HTTP POST request submits a number `n`, the server:
 
-1. parse the request
-2. construct a `Job`
-3. move it into the `JobMap` to make it available for lookup
-4. queue the task for background worker threads
-5. return the ID assigned to that `Job`.
+1. parses the request
+2. constructs a `Job`
+3. moves it into the `JobMap` to make it available for lookup
+4. queues the task for background worker threads
+5. returns the ID assigned to that `Job`.
 
-Then, the server will calculate the Fibonacci sequence value for the given integer `n` and update the `JobMap` "result" and "status" fields for that `Job`.
+Then, the server calculates the Fibonacci sequence value for the given integer `n` and updates the `JobMap` "result" and "status" fields for that `Job`.
 
-Incoming HTTP GET requests to `http://localhost:8080/jobs/id` (with `id` being the returned `Job` ID in the original POST request) return the current information related to that `Job`.
+Incoming HTTP GET requests to `http://localhost:8080/jobs/<id>` (with `id` being the returned `Job` ID in the original POST request) return the current information related to that `Job`.
 
 ## Architecture
 
