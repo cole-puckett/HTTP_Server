@@ -179,8 +179,8 @@ Command: `wrk -t<T> -c<C> -d30s --latency -s wrk_post_requests.lua http://127.0.
 | `-t2 -c10`                | `141,109.42`              | `21.00us`   | `47.00us`   | Blocking I/O wall: 6 connections queued    |
 | `-t2 -c50`                | `141,878.96`              | `21.00us`   | `48.00us`   | Blocking I/O wall: 46 connections queued   |
 
-*Note on* `wrk` *timeouts:* Connections beyond 4 sit queued in `ConnectionQueue` behind pinned keep-alive handlers. Since `wrk` does not log timeouts on sockets that never receive a byte, starvation is shown by the Python poller below.
-*Note on* `wrk` *thread counts:* Thread counts (`-t`) are chosen to divide `-c` evenly (since `wrk` allocates connections per thread via integer division) while keeping client-side CPU contention low on localhost.
+- *Note on* `wrk` *thread counts:* Thread counts (`-t`) are chosen to divide `-c` evenly (since `wrk` allocates connections per thread via integer division) while keeping client-side CPU contention low on localhost.
+- *Note on* `wrk` *timeouts:* Connections beyond 4 sit queued in `ConnectionQueue` behind pinned keep-alive handlers. Since `wrk` does not log timeouts on sockets that never receive a byte, starvation is shown by the Python poller below.
 
 ### 2. End-to-End Job Completion (`poll_benchmark.py`, 500 jobs)
 
@@ -191,6 +191,7 @@ Command: `wrk -t<T> -c<C> -d30s --latency -s wrk_post_requests.lua http://127.0.
 | Saturated (`wrk -t4 -c4`) | `0 / 5`               | `5`      | `—`         | `—`         | `—`           |
 
 > *All results are the median of 3 runs (30s each for* `wrk`*) against 127.0.0.1 with Wi-Fi off and power connected*
+<p></p>
 
 ![HTTP Server Latency Benchmarks](docs/benchmarks.png)
 
